@@ -20,6 +20,8 @@
     "build:icons": "node scripts/generate-icons.mjs",
     "build:assets": "node scripts/generate-store-assets.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:unit": "node --test tests/url-utils.test.mjs tests/taxonomy.test.mjs tests/visual-search.test.mjs tests/search-engine.test.mjs tests/export-import.test.mjs tests/storage-backend.test.mjs tests/manifest-cws.test.mjs",
+    "test:e2e": "node --test tests/e2e-*.test.mjs",
     "verify": "node scripts/verify-manifest.mjs",
     "package": "node scripts/package-extension.mjs"
   },

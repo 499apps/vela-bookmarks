@@ -70,9 +70,11 @@ body {
   border-radius: 0;
 }
 
-.view-toggle .btn.active {
+.view-toggle .btn.active,
+#btn-health.active {
   background: var(--primary);
   color: var(--primary-text);
+  border-color: var(--primary);
 }
 
 .hint-bar {

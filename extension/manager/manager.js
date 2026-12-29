@@ -93,7 +93,38 @@ async function reloadAll(doSync = false) {
   if (healthOpen) renderHealth();
 }
 
+function setHealthOpen(open) {
+  healthOpen = Boolean(open);
+  el('health-panel').classList.toggle('hidden', !healthOpen);
+  el('results-container').classList.toggle('hidden', healthOpen);
+  const btn = el('btn-health');
+  btn.classList.toggle('active', healthOpen);
+  btn.setAttribute('aria-pressed', String(healthOpen));
+  if (healthOpen) renderHealth();
+}
+
+function syncViewButtons() {
+  const isGallery = viewMode === 'gallery';
+  const btnG = el('btn-view-gallery');
+  const btnT = el('btn-view-table');
+  btnG.classList.toggle('active', isGallery);
+  btnG.setAttribute('aria-pressed', String(isGallery));
+  btnT.classList.toggle('active', !isGallery);
+  btnT.setAttribute('aria-pressed', String(!isGallery));
+}
+
+async function setViewMode(nextMode, persist = true) {
+  viewMode = nextMode === 'table' ? 'table' : 'gallery';
+  if (healthOpen) setHealthOpen(false);
+  syncViewButtons();
+  render();
+  if (persist) {
+    settings = await saveSettings({ defaultView: viewMode });
+  }
+}
+
 function resetFilters() {
+  if (healthOpen) setHealthOpen(false);
   filters.space = 'all';
   filters.hubId = '';
   filters.topic = '';
@@ -248,54 +279,53 @@ function renderSidebar(facets) {
     </button>
   `;
 
-  // Wire sidebar clicks
+  // Wire sidebar clicks (automatically return from Health panel to results)
+  const applyFacetAndShow = (fn) => {
+    if (healthOpen) setHealthOpen(false);
+    fn();
+    render();
+  };
   el('mh-sidebar').querySelectorAll('[data-f-space]').forEach((b) => {
-    b.addEventListener('click', () => { filters.space = b.getAttribute('data-f-space'); render(); });
+    b.addEventListener('click', () => applyFacetAndShow(() => { filters.space = b.getAttribute('data-f-space'); }));
   });
   el('mh-sidebar').querySelectorAll('[data-f-hub]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', () => applyFacetAndShow(() => {
       const id = b.getAttribute('data-f-hub');
       filters.hubId = filters.hubId === id ? '' : id;
-      render();
-    });
+    }));
   });
   el('mh-sidebar').querySelectorAll('[data-f-topic]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', () => applyFacetAndShow(() => {
       const v = b.getAttribute('data-f-topic');
       filters.topic = filters.topic === v ? '' : v;
-      render();
-    });
+    }));
   });
   el('mh-sidebar').querySelectorAll('[data-f-domain]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', () => applyFacetAndShow(() => {
       const v = b.getAttribute('data-f-domain');
       filters.domain = filters.domain === v ? '' : v;
-      render();
-    });
+    }));
   });
   el('mh-sidebar').querySelectorAll('[data-f-kind]').forEach((b) => {
-    b.addEventListener('click', () => { filters.kind = b.getAttribute('data-f-kind'); render(); });
+    b.addEventListener('click', () => applyFacetAndShow(() => { filters.kind = b.getAttribute('data-f-kind'); }));
   });
   el('mh-sidebar').querySelectorAll('[data-f-color]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', () => applyFacetAndShow(() => {
       const v = b.getAttribute('data-f-color');
       filters.color = filters.color === v ? '' : v;
-      render();
-    });
+    }));
   });
   el('mh-sidebar').querySelectorAll('[data-f-status]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', () => applyFacetAndShow(() => {
       const v = b.getAttribute('data-f-status');
       filters.status = filters.status === v ? 'all' : v;
-      render();
-    });
+    }));
   });
   el('mh-sidebar').querySelectorAll('[data-f-toggle]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', () => applyFacetAndShow(() => {
       const key = b.getAttribute('data-f-toggle');
       filters[key] = !filters[key];
-      render();
-    });
+    }));
   });
 }
 
@@ -400,8 +430,11 @@ function renderResults(results) {
             ${results.map((item) => `
               <tr>
                 <td>
-                  <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" data-open="${escapeHtml(item.id)}">${escapeHtml(item.title || item.domain)}</a>
-                  ${item.visualScore !== null ? `<span class="badge badge-success">${item.visualScore}%</span>` : ''}
+                  <div class="g-domain-row">
+                    <img src="${escapeHtml(getFaviconUrl(item.url, 16))}" width="14" height="14" alt="" loading="lazy" />
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" data-open="${escapeHtml(item.id)}">${escapeHtml(item.title || item.domain)}</a>
+                    ${item.visualScore !== null ? `<span class="badge badge-success">${item.visualScore}%</span>` : ''}
+                  </div>
                 </td>
                 <td class="mono">${escapeHtml(item.domain)}</td>
                 <td class="mono">${item.alias ? `bm ${escapeHtml(item.alias)}` : '&mdash;'}</td>
@@ -414,10 +447,14 @@ function renderResults(results) {
                     ${(item.visualFingerprint || item.faviconFingerprint)
                       ? `<button type="button" class="btn btn-sm" data-similar="${escapeHtml(item.id)}">Similar</button>`
                       : ''}
+                    <button type="button" class="btn btn-sm" data-upload-img="${escapeHtml(item.id)}" title="Add cover image">Img</button>
                     <button type="button" class="btn btn-sm" data-edit="${escapeHtml(item.id)}">Edit</button>
                     ${item.status === 'review_due'
                       ? `<button type="button" class="btn btn-sm btn-primary" data-verify="${escapeHtml(item.id)}">Verify</button>`
                       : ''}
+                    ${item.status === 'archived'
+                      ? `<button type="button" class="btn btn-sm" data-restore="${escapeHtml(item.id)}">Restore</button>`
+                      : `<button type="button" class="btn btn-sm" data-archive="${escapeHtml(item.id)}">Archive</button>`}
                   </div>
                 </td>
               </tr>
@@ -496,9 +533,7 @@ function updateVisualBanner() {
 async function applyImageSearch(source) {
   try {
     visualQuery = await processImageSource(source, 320, 200);
-    healthOpen = false;
-    el('health-panel').classList.add('hidden');
-    el('results-container').classList.remove('hidden');
+    setHealthOpen(false);
     updateVisualBanner();
     render();
     showToast('Visual similarity search active');
@@ -516,6 +551,7 @@ function startSimilarFromBookmark(id) {
     dataUrl: thumb?.dataUrl || getFaviconUrl(item.url, 32),
     fingerprint: fp
   };
+  setHealthOpen(false);
   updateVisualBanner();
   render();
 }
@@ -758,7 +794,10 @@ document.querySelectorAll('[data-close-modal]').forEach((btn) => {
 });
 
 // ---------- WIRE EVENTS ----------
-el('omni-search').addEventListener('input', debounce(render, 90));
+el('omni-search').addEventListener('input', debounce(() => {
+  if (healthOpen) setHealthOpen(false);
+  render();
+}, 90));
 el('btn-img-search').addEventListener('click', () => el('img-search-input').click());
 el('img-search-input').addEventListener('change', (ev) => {
   const file = ev.target.files?.[0];
@@ -807,6 +846,7 @@ window.addEventListener('paste', async (ev) => {
 // Operator hint chips
 document.querySelectorAll('.hint-chip').forEach((chip) => {
   chip.addEventListener('click', () => {
+    if (healthOpen) setHealthOpen(false);
     const op = chip.getAttribute('data-op');
     const input = el('omni-search');
     const cur = input.value.trim();
@@ -816,26 +856,23 @@ document.querySelectorAll('.hint-chip').forEach((chip) => {
   });
 });
 
-// View toggle
+// View toggle (closes Health panel automatically and persists choice)
 el('btn-view-gallery').addEventListener('click', () => {
-  viewMode = 'gallery';
-  el('btn-view-gallery').classList.add('active');
-  el('btn-view-table').classList.remove('active');
-  render();
+  setViewMode('gallery', true);
 });
 el('btn-view-table').addEventListener('click', () => {
-  viewMode = 'table';
-  el('btn-view-table').classList.add('active');
-  el('btn-view-gallery').classList.remove('active');
-  render();
+  setViewMode('table', true);
 });
 
-// Theme toggle
+// Theme toggle (detects effective OS theme when currently set to auto)
 el('btn-theme').addEventListener('click', async () => {
   const cur = settings.theme;
-  const next = cur === 'dark' ? 'light' : 'dark';
+  const isEffectiveDark = cur === 'dark'
+    || (cur !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const next = isEffectiveDark ? 'light' : 'dark';
   settings = await saveSettings({ theme: next });
   applyTheme(next);
+  showToast(`Switched to ${capitalize(next)} theme`);
 });
 
 el('btn-sync').addEventListener('click', async () => {
@@ -848,15 +885,10 @@ el('btn-index-favicons').addEventListener('click', indexAllFavicons);
 
 // Health view toggle
 el('btn-health').addEventListener('click', () => {
-  healthOpen = !healthOpen;
-  el('health-panel').classList.toggle('hidden', !healthOpen);
-  el('results-container').classList.toggle('hidden', healthOpen);
-  if (healthOpen) renderHealth();
+  setHealthOpen(!healthOpen);
 });
 el('btn-close-health').addEventListener('click', () => {
-  healthOpen = false;
-  el('health-panel').classList.add('hidden');
-  el('results-container').classList.remove('hidden');
+  setHealthOpen(false);
 });
 el('btn-health-index').addEventListener('click', indexAllFavicons);
 el('btn-health-sweep').addEventListener('click', async () => {
@@ -1080,14 +1112,18 @@ el('import-json-input').addEventListener('change', async (ev) => {
   }
 });
 
+const debouncedStorageReload = debounce(() => reloadAll(false), 120);
 chrome.storage.onChanged.addListener(() => {
-  reloadAll(false);
+  debouncedStorageReload();
 });
 
 async function init() {
   const params = new URLSearchParams(window.location.search);
   const initialQuery = params.get('q');
   if (initialQuery) el('omni-search').value = initialQuery;
+  const bundle = await getStorageBundle();
+  viewMode = bundle.settings.defaultView === 'table' ? 'table' : 'gallery';
+  syncViewButtons();
   await reloadAll(true);
 }
 

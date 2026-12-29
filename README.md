@@ -45,7 +45,10 @@ Run these commands from `d:\repos\better_bookmarks`:
 
 ```powershell
 npm run build:icons   # Generate 16, 48, and 128 PNG icons
-npm test              # Run all unit and manifest tests in parallel
+npm run build:assets  # Capture 1280x800 screenshots and 440x280 promo tile
+npm test              # Run all unit, backend, and real-browser E2E tests in parallel
+npm run test:unit     # Run unit, backend storage, and manifest tests only
+npm run test:e2e      # Run real headless Chrome UI/UX E2E tests only
 npm run verify        # Validate manifest rules, icons, and HTML CSP safety
 npm run package       # Build dist/vela-bookmarks-v0.1.0.zip for the Chrome Web Store
 ```
