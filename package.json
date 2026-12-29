@@ -1,0 +1,34 @@
+{
+  "name": "vela-bookmarks",
+  "version": "0.1.0",
+  "description": "Open-source Manifest V3 Chrome extension for enterprise-grade bookmark knowledge management with visual image search.",
+  "type": "module",
+  "license": "MIT",
+  "author": "499Apps (https://499apps.com)",
+  "homepage": "https://499apps.com/vela-bookmarks/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/499apps/vela-bookmarks.git"
+  },
+  "bugs": {
+    "url": "https://github.com/499apps/vela-bookmarks/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:icons": "node scripts/generate-icons.mjs",
+    "build:assets": "node scripts/generate-store-assets.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify-manifest.mjs",
+    "package": "node scripts/package-extension.mjs"
+  },
+  "keywords": [
+    "chrome-extension",
+    "bookmarks",
+    "knowledge-management",
+    "visual-search",
+    "manifest-v3",
+    "open-source"
+  ]
+}

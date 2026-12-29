@@ -1,0 +1,1266 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BB-ARCH-001 â€” Enterprise KM Architecture for Chrome Bookmarks</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .panel-banner {
+      background-color: color-mix(in srgb, var(--card) 92%, var(--primary) 8%);
+      border-bottom: 1px solid var(--border);
+    }
+    .svg-node {
+      transition: stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+    .svg-node-active rect {
+      stroke: var(--primary);
+      stroke-width: 3;
+    }
+    .svg-node-dim {
+      opacity: 0.45;
+    }
+    .btn-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-2 sm:p-4 md:p-6">
+
+  <!-- OUTER ENGINEERING DRAWING SHEET -->
+  <div class="max-w-7xl mx-auto border-2 border-[var(--border)] bg-[var(--content)] shadow-sm">
+
+    <!-- TOP GRID COORDINATE STRIP (1-8) -->
+    <div class="grid grid-cols-8 border-b border-[var(--border)] bg-[var(--card)] font-mono text-xs text-[var(--muted-foreground)] text-center select-none">
+      <div class="py-1 border-r border-[var(--border)]">1</div>
+      <div class="py-1 border-r border-[var(--border)]">2</div>
+      <div class="py-1 border-r border-[var(--border)]">3</div>
+      <div class="py-1 border-r border-[var(--border)]">4</div>
+      <div class="py-1 border-r border-[var(--border)]">5</div>
+      <div class="py-1 border-r border-[var(--border)]">6</div>
+      <div class="py-1 border-r border-[var(--border)]">7</div>
+      <div class="py-1">8</div>
+    </div>
+
+    <!-- MIDDLE FRAME: LEFT COORDS | INNER SHEET | RIGHT COORDS -->
+    <div class="flex min-w-0">
+
+      <!-- LEFT GRID COORDINATE STRIP (A-F) -->
+      <div class="hidden sm:flex flex-col justify-between border-r border-[var(--border)] bg-[var(--card)] font-mono text-xs text-[var(--muted-foreground)] w-7 shrink-0 select-none text-center">
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">A</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">B</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">C</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">D</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">E</div>
+        <div class="py-12 flex-1 flex items-center justify-center">F</div>
+      </div>
+
+      <!-- INNER DOUBLE-LINE DRAWING CANVAS -->
+      <div class="flex-1 min-w-0 border border-[var(--card-border)] m-1.5 sm:m-2 blueprint-grid p-3 sm:p-5 space-y-6">
+
+        <!-- SHEET HEADER -->
+        <header class="bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="font-mono text-xs tracking-wider uppercase text-[var(--muted-foreground)]">
+                OPEN-SOURCE CHROME EXTENSION &middot; SPECIFICATION BLUEPRINT
+              </div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+                Enterprise Knowledge Management for Chrome Bookmarks
+              </h1>
+              <p class="text-sm text-[var(--muted-foreground)] max-w-3xl">
+                This sheet defines how to clone large-company knowledge systems for a Manifest V3 bookmark extension.
+                The extension stays local-first, keeps native Chrome bookmarks intact, and targets the Chrome Web Store.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs shrink-0">
+              <div class="border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
+                <div class="text-[var(--muted-foreground)]">DWG NO</div>
+                <div class="font-semibold text-[var(--foreground)]">BB-ARCH-001</div>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
+                <div class="text-[var(--muted-foreground)]">REV</div><div class="font-semibold text-[var(--foreground)]">1.1</div>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
+                <div class="text-[var(--muted-foreground)]">SCALE</div>
+                <div class="font-semibold text-[var(--foreground)]">1:1</div>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
+                <div class="text-[var(--muted-foreground)]">TARGET</div>
+                <div class="font-semibold text-[var(--foreground)]">MV3 / CWS</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK JUMP STRIP -->
+          <nav class="mt-4 pt-3 border-t border-[var(--card-border)] flex flex-wrap gap-2 font-mono text-xs" aria-label="Panel navigation">
+            <a href="#panel-a" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">A: AUDIT</a>
+            <a href="#panel-b" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">B: KM PILLARS</a>
+            <a href="#panel-c" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">C: TRANSLATOR</a>
+            <a href="#panel-d" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">D: LIFECYCLE</a>
+            <a href="#panel-e" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">E: MV3 ARCH</a>
+            <a href="#panel-f" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">F: PRIVACY &amp; CWS</a>
+            <a href="#panel-g" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">G: LANDSCAPE</a>
+            <a href="#panel-h" class="px-2 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--primary)]">H: ROADMAP</a>
+          </nav>
+        </header>
+
+        <!-- PANEL A: AUDIT OF CURRENT CHROME BOOKMARKS -->
+        <section id="panel-a" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL A &mdash; AUDIT OF CURRENT CHROME BOOKMARKS</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">SOURCE: UPLOADED CHROME://BOOKMARKS SCREENSHOT</span>
+          </div>
+          <div class="p-4 space-y-4">
+            <p class="text-sm text-[var(--foreground)]">
+              Your screenshot shows the exact failure modes that break native Chrome bookmarks at scale.
+              Work tickets, personal hobbies, cryptic names, and generic folders all compete inside one flat root list.
+            </p>
+
+            <!-- FAILURE MODE TALLY STRIP -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
+              <div class="border border-[var(--border)] bg-[var(--background)] p-2.5">
+                <div class="text-[var(--muted-foreground)]">FAILURE 01</div>
+                <div class="font-bold text-[var(--error)] mt-0.5">Context Mixing</div>
+                <div class="text-[var(--muted-foreground)] mt-1">Work + Family share root</div>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] p-2.5">
+                <div class="text-[var(--muted-foreground)]">FAILURE 02</div>
+                <div class="font-bold text-[var(--warning)] mt-0.5">Cryptic Titles</div>
+                <div class="text-[var(--muted-foreground)] mt-1">AT, Wol, Home</div>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] p-2.5">
+                <div class="text-[var(--muted-foreground)]">FAILURE 03</div>
+                <div class="font-bold text-[var(--warning)] mt-0.5">Dump Folders</div>
+                <div class="text-[var(--muted-foreground)] mt-1">default, plans, tech</div>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] p-2.5">
+                <div class="text-[var(--muted-foreground)]">FAILURE 04</div>
+                <div class="font-bold text-[var(--accent)] mt-0.5">1-Parent Trap</div>
+                <div class="text-[var(--muted-foreground)] mt-1">No multi-tag views</div>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] p-2.5 col-span-2 sm:col-span-1">
+                <div class="text-[var(--muted-foreground)]">FAILURE 05</div>
+                <div class="font-bold text-[var(--error)] mt-0.5">Zero Lifecycle</div>
+                <div class="text-[var(--muted-foreground)] mt-1">No age, TTL, or rot flag</div>
+              </div>
+            </div>
+
+            <!-- FINDINGS TABLE -->
+            <div class="overflow-x-auto border border-[var(--border)]">
+              <table class="w-full text-left text-xs border-collapse min-w-[640px]">
+                <thead class="bg-[var(--background)] font-mono border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="p-2.5 border-r border-[var(--border)]">Failure Mode</th>
+                    <th class="p-2.5 border-r border-[var(--border)]">Evidence in Screenshot</th>
+                    <th class="p-2.5 border-r border-[var(--border)]">Root Cause in Chrome</th>
+                    <th class="p-2.5">Severity</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  <tr>
+                    <td class="p-2.5 font-semibold border-r border-[var(--card-border)]">Context Mixing</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">Product Backlog Item 1043939, P1 P2 - 2026 Defects next to cricut, kids, education</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)]">One global bookmarks bar mixes work, personal, and family tasks.</td>
+                    <td class="p-2.5 font-mono text-[var(--error)] font-semibold">HIGH</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold border-r border-[var(--card-border)]">Cryptic Titles</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">AT, Wol, Home</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)]">Users shorten titles to fit the bar. Search then misses those links.</td>
+                    <td class="p-2.5 font-mono text-[var(--warning)] font-semibold">MED</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold border-r border-[var(--card-border)]">Dumping Grounds</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">default, plans, tech, day-in-year</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)]">No intake inbox or triage rule exists, so links pile up in vague folders.</td>
+                    <td class="p-2.5 font-mono text-[var(--warning)] font-semibold">MED</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold border-r border-[var(--card-border)]">Single-Parent Trap</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">datadog vs. tech vs. plans</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)]">Each bookmark belongs to only one folder. Cross-topic links force duplicates.</td>
+                    <td class="p-2.5 font-mono text-[var(--error)] font-semibold">HIGH</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold border-r border-[var(--card-border)]">Zero Lifecycle State</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">2026 Defects dashboard, Backlog Item 1043939</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)]">Native UI hides age, last visit, review date, duplicates, and dead URLs.</td>
+                    <td class="p-2.5 font-mono text-[var(--error)] font-semibold">HIGH</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL B: 6 ENTERPRISE KM PILLARS -->
+        <section id="panel-b" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL B &mdash; THE 6 ENTERPRISE KM PILLARS</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">SOURCE PATTERNS: GOOGLE GO/, META, KCS, CONFLUENCE</span>
+          </div>
+          <div class="p-4 space-y-3">
+            <p class="text-sm text-[var(--foreground)]">
+              Large tech companies stop knowledge graveyards with six strict rules.
+              We clone each rule directly into Chrome bookmarks without adding a cloud server.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <!-- Pillar 1 -->
+              <article class="border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span class="px-1.5 py-0.5 border border-[var(--primary)] text-[var(--primary)] font-semibold">P1</span>
+                  <span class="text-[var(--muted-foreground)]">CONFLUENCE SPACES</span>
+                </div>
+                <h3 class="text-sm font-bold text-[var(--foreground)]">1. Spaces (Domain Isolation)</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Split links into hard domains: <code class="text-[var(--code-foreground)]">Work</code>, <code class="text-[var(--code-foreground)]">Personal</code>, <code class="text-[var(--code-foreground)]">Family</code>, and <code class="text-[var(--code-foreground)]">Projects</code>.
+                  Filter search and views by one active Space to stop noise.
+                </p>
+                <div class="pt-2 border-t border-[var(--card-border)] font-mono text-xs text-[var(--foreground)]">
+                  Fixes: Context Mixing
+                </div>
+              </article>
+
+              <!-- Pillar 2 -->
+              <article class="border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span class="px-1.5 py-0.5 border border-[var(--primary)] text-[var(--primary)] font-semibold">P2</span>
+                  <span class="text-[var(--muted-foreground)]">GOOGLE GO/ &amp; BUNNYLOL</span>
+                </div>
+                <h3 class="text-sm font-bold text-[var(--foreground)]">2. Go-Links &amp; Aliases</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Bind short aliases to Chrome Omnibox keyword <code class="text-[var(--code-foreground)]">bm</code>.
+                  Type <code class="text-[var(--code-foreground)]">bm p1</code> to open the defect dashboard.
+                  Update the target URL later without changing your habit.
+                </p>
+                <div class="pt-2 border-t border-[var(--card-border)] font-mono text-xs text-[var(--foreground)]">
+                  Fixes: Cryptic Titles
+                </div>
+              </article>
+
+              <!-- Pillar 3 -->
+              <article class="border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span class="px-1.5 py-0.5 border border-[var(--primary)] text-[var(--primary)] font-semibold">P3</span>
+                  <span class="text-[var(--muted-foreground)]">FACETED TAXONOMY</span>
+                </div>
+                <h3 class="text-sm font-bold text-[var(--foreground)]">3. Shallow Facets, Not Deep Trees</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Replace nested folders with three clean facets: <strong>Space</strong>, <strong>Kind</strong> (<code class="text-[var(--code-foreground)]">App</code>, <code class="text-[var(--code-foreground)]">Dashboard</code>, <code class="text-[var(--code-foreground)]">Runbook</code>, <code class="text-[var(--code-foreground)]">Ticket</code>, <code class="text-[var(--code-foreground)]">Reference</code>, <code class="text-[var(--code-foreground)]">Reading</code>), and multi-value <strong>Tags</strong>.
+                </p>
+                <div class="pt-2 border-t border-[var(--card-border)] font-mono text-xs text-[var(--foreground)]">
+                  Fixes: Single-Parent Trap
+                </div>
+              </article>
+
+              <!-- Pillar 4 -->
+              <article class="border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span class="px-1.5 py-0.5 border border-[var(--primary)] text-[var(--primary)] font-semibold">P4</span>
+                  <span class="text-[var(--muted-foreground)]">KCS CAPTURE-IN-FLOW</span>
+                </div>
+                <h3 class="text-sm font-bold text-[var(--foreground)]">4. Save Once, Triage Fast</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Finish capture in under 3 seconds.
+                  Host rules auto-fill Space and Kind (for example, <code class="text-[var(--code-foreground)]">datadoghq.com</code> &rarr; Work + Dashboard).
+                  Unclassified saves land in one <strong>Triage Inbox</strong>.
+                </p>
+                <div class="pt-2 border-t border-[var(--card-border)] font-mono text-xs text-[var(--foreground)]">
+                  Fixes: Dump Folders
+                </div>
+              </article>
+
+              <!-- Pillar 5 -->
+              <article class="border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span class="px-1.5 py-0.5 border border-[var(--primary)] text-[var(--primary)] font-semibold">P5</span>
+                  <span class="text-[var(--muted-foreground)]">TTL &amp; DECAY HYGIENE</span>
+                </div>
+                <h3 class="text-sm font-bold text-[var(--foreground)]">5. Freshness &amp; Auto-Archive</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Set review TTL by Kind: Ticket (14&ndash;30d), Dashboard (90d), Reference (180&ndash;365d), Evergreen (manual).
+                  Combine <code class="text-[var(--code-foreground)]">dateLastUsed</code> with click count (<strong>Frecency</strong>).
+                  Archive stale items; never auto-delete.
+                </p>
+                <div class="pt-2 border-t border-[var(--card-border)] font-mono text-xs text-[var(--foreground)]">
+                  Fixes: Zero Lifecycle State
+                </div>
+              </article>
+
+              <!-- Pillar 6 -->
+              <article class="border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span class="px-1.5 py-0.5 border border-[var(--primary)] text-[var(--primary)] font-semibold">P6</span>
+                  <span class="text-[var(--muted-foreground)]">MAPS OF CONTENT</span>
+                </div>
+                <h3 class="text-sm font-bold text-[var(--foreground)]">6. Hubs &amp; Single Source of Truth</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Build curated link packs called <strong>Hubs</strong> (for example, <em>P1 Incident Kit</em>).
+                  Each Hub points to canonical bookmark IDs without duplicating URLs.
+                  Search ranks alias, title, URL, tags, and your personal note.
+                </p>
+                <div class="pt-2 border-t border-[var(--card-border)] font-mono text-xs text-[var(--foreground)]">
+                  Fixes: Duplicate URL Drift
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL C: INTERACTIVE BEFORE / AFTER TRANSLATOR -->
+        <section id="panel-c" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL C &mdash; INTERACTIVE BEFORE / AFTER TRANSLATOR</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">SELECT ANY SCREENSHOT ITEM</span>
+          </div>
+          <div class="p-4 space-y-4">
+            <div id="translator-buttons" class="flex flex-wrap gap-2" role="tablist" aria-label="Screenshot bookmark examples"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- BEFORE -->
+              <div class="border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+                <div class="flex items-center justify-between font-mono text-xs border-b border-[var(--card-border)] pb-2">
+                  <span class="font-bold text-[var(--error)]">BEFORE: VANILLA CHROME</span>
+                  <span class="text-[var(--muted-foreground)]">FLAT TREE</span>
+                </div>
+                <dl id="translator-before" class="space-y-2 text-xs"></dl>
+              </div>
+
+              <!-- AFTER -->
+              <div class="border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+                <div class="flex items-center justify-between font-mono text-xs border-b border-[var(--card-border)] pb-2">
+                  <span class="font-bold text-[var(--success)]">AFTER: ENTERPRISE KM EXTENSION</span>
+                  <span class="text-[var(--muted-foreground)]">DUAL-LAYER MODEL</span>
+                </div>
+                <dl id="translator-after" class="space-y-2 text-xs"></dl>
+              </div>
+            </div>
+
+            <!-- JSON SIDECAR PREVIEW -->
+            <div class="border border-[var(--border)] bg-[var(--background)] p-3">
+              <div class="font-mono text-xs text-[var(--muted-foreground)] mb-1.5">SIDECAR RECORD PREVIEW (chrome.storage.local)</div>
+              <pre id="translator-json" class="font-mono text-xs text-[var(--code-foreground)] overflow-x-auto m-0 leading-relaxed"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL D: BOOKMARK LIFECYCLE STATE MACHINE -->
+        <section id="panel-d" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL D &mdash; BOOKMARK LIFECYCLE STATE MACHINE</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">5 STATES &middot; ZERO AUTO-DELETE</span>
+          </div>
+          <div class="p-4 space-y-4">
+            <p class="text-sm text-[var(--foreground)]">
+              Every bookmark follows a clear state path from capture to cold archive.
+              Click any state below to inspect its trigger, Chrome API, and user action.
+            </p>
+
+            <!-- INLINE SVG STATE MACHINE -->
+            <div class="overflow-x-auto border border-[var(--border)] bg-[var(--background)] p-3">
+              <svg id="lifecycle-svg" viewBox="0 0 920 265" class="w-full min-w-[740px] h-auto" role="img" aria-label="Bookmark lifecycle state machine diagram">
+                <defs>
+                  <marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--foreground)" />
+                  </marker>
+                  <marker id="arrow-verify" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+                  </marker>
+                  <marker id="arrow-restore" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--link)" />
+                  </marker>
+                </defs>
+
+                <!-- Forward Transition Arrows -->
+                <line x1="176" y1="88" x2="208" y2="88" stroke="var(--foreground)" stroke-width="2" marker-end="url(#arrow-main)" />
+                <text x="192" y="76" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">save</text>
+
+                <line x1="360" y1="88" x2="392" y2="88" stroke="var(--foreground)" stroke-width="2" marker-end="url(#arrow-main)" />
+                <text x="376" y="76" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">tag</text>
+
+                <line x1="544" y1="88" x2="576" y2="88" stroke="var(--foreground)" stroke-width="2" marker-end="url(#arrow-main)" />
+                <text x="560" y="76" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">TTL</text>
+
+                <line x1="728" y1="88" x2="760" y2="88" stroke="var(--foreground)" stroke-width="2" marker-end="url(#arrow-main)" />
+                <text x="744" y="76" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">idle</text>
+
+                <!-- Loop-back: REVIEW DUE -> ACTIVE (Verify) -->
+                <path d="M 652 134 L 652 178 L 468 178 L 468 134" fill="none" stroke="var(--success)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-verify)" />
+                <text x="560" y="196" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--success)">verify (+TTL reset)</text>
+
+                <!-- Loop-back: COLD ARCHIVE -> ACTIVE (Restore) -->
+                <path d="M 836 134 L 836 226 L 444 226 L 444 134" fill="none" stroke="var(--link)" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-restore)" />
+                <text x="640" y="246" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--link)">restore (on reopen or manual)</text>
+
+                <!-- Node 1: CAPTURE -->
+                <g class="svg-node cursor-pointer" data-state="capture" transform="translate(24,42)">
+                  <rect width="152" height="92" rx="4" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+                  <text x="76" y="28" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">01. CAPTURE</text>
+                  <text x="76" y="50" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Triage Inbox</text>
+                  <text x="76" y="72" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--code-foreground)">&lt; 3 sec save</text>
+                </g>
+
+                <!-- Node 2: TRIAGE -->
+                <g class="svg-node cursor-pointer" data-state="triage" transform="translate(208,42)">
+                  <rect width="152" height="92" rx="4" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2" />
+                  <text x="76" y="28" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">02. TRIAGE</text>
+                  <text x="76" y="50" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Enrich Facets</text>
+                  <text x="76" y="72" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--code-foreground)">Space+Kind+Tag</text>
+                </g>
+
+                <!-- Node 3: ACTIVE -->
+                <g class="svg-node cursor-pointer" data-state="active" transform="translate(392,42)">
+                  <rect width="152" height="92" rx="4" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+                  <text x="76" y="28" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">03. ACTIVE</text>
+                  <text x="76" y="50" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Use &amp; Rank</text>
+                  <text x="76" y="72" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--code-foreground)">bm alias / Hub</text>
+                </g>
+
+                <!-- Node 4: REVIEW DUE -->
+                <g class="svg-node cursor-pointer" data-state="review" transform="translate(576,42)">
+                  <rect width="152" height="92" rx="4" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />
+                  <text x="76" y="28" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">04. REVIEW DUE</text>
+                  <text x="76" y="50" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">TTL Expired</text>
+                  <text x="76" y="72" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--code-foreground)">chrome.alarms</text>
+                </g>
+
+                <!-- Node 5: COLD ARCHIVE -->
+                <g class="svg-node cursor-pointer" data-state="archive" transform="translate(760,42)">
+                  <rect width="136" height="92" rx="4" fill="var(--card)" stroke="var(--chart-5)" stroke-width="2" />
+                  <text x="68" y="28" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">05. ARCHIVE</text>
+                  <text x="68" y="50" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Cold Vault</text>
+                  <text x="68" y="72" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--code-foreground)">Searchable</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- STEPPER BUTTONS -->
+            <div id="lifecycle-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs"></div>
+
+            <!-- STATE DETAIL CARD -->
+            <div id="lifecycle-detail" class="border border-[var(--border)] bg-[var(--background)] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- PANEL E: MV3 ARCHITECTURE & DUAL-LAYER DATA MODEL -->
+        <section id="panel-e" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL E &mdash; CHROME MV3 ARCHITECTURE &amp; DUAL-LAYER DATA MODEL</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">ZERO LOCK-IN &middot; NATIVE TREE INTACT</span>
+          </div>
+          <div class="p-4 space-y-4">
+
+            <!-- INLINE SVG ARCHITECTURE DIAGRAM -->
+            <div class="overflow-x-auto border border-[var(--border)] bg-[var(--background)] p-3">
+              <svg viewBox="0 0 920 330" class="w-full min-w-[740px] h-auto" role="img" aria-label="Manifest V3 architecture and dual-layer storage diagram">
+                <defs>
+                  <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+                  </marker>
+                </defs>
+
+                <!-- Column Labels -->
+                <text x="120" y="22" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--muted-foreground)">UI SURFACES (4)</text>
+                <text x="455" y="22" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--muted-foreground)">BACKGROUND ENGINE</text>
+                <text x="775" y="22" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--muted-foreground)">DUAL-LAYER STORAGE</text>
+
+                <!-- UI Surface 1 -->
+                <rect x="20" y="38" width="205" height="58" rx="4" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+                <text x="122" y="61" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">Omnibox (bm &lt;alias&gt;)</text>
+                <text x="122" y="81" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Go-link jump &amp; search</text>
+
+                <!-- UI Surface 2 -->
+                <rect x="20" y="108" width="205" height="58" rx="4" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2" />
+                <text x="122" y="131" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">Popup (Alt+Shift+B)</text>
+                <text x="122" y="151" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">3-sec KCS capture + dedup</text>
+
+                <!-- UI Surface 3 -->
+                <rect x="20" y="178" width="205" height="58" rx="4" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2" />
+                <text x="122" y="201" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">Side Panel</text>
+                <text x="122" y="221" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Inbox, Space switch, Hub</text>
+
+                <!-- UI Surface 4 -->
+                <rect x="20" y="248" width="205" height="62" rx="4" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2" />
+                <text x="122" y="272" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--foreground)">Full Knowledge Hub</text>
+                <text x="122" y="292" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Override chrome://bookmarks</text>
+
+                <!-- Arrows UI -> SW -->
+                <line x1="225" y1="67" x2="335" y2="115" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arch-arrow)" />
+                <line x1="225" y1="137" x2="335" y2="155" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arch-arrow)" />
+                <line x1="225" y1="207" x2="335" y2="185" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arch-arrow)" />
+                <line x1="225" y1="279" x2="335" y2="215" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arch-arrow)" />
+
+                <!-- Service Worker -->
+                <rect x="335" y="75" width="240" height="165" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+                <text x="455" y="102" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--primary)">MV3 SERVICE WORKER</text>
+                <line x1="350" y1="114" x2="560" y2="114" stroke="var(--border)" stroke-width="1" />
+                <text x="355" y="136" font-size="12" font-family="monospace" fill="var(--foreground)">&bull; Bookmarks event sync</text>
+                <text x="355" y="158" font-size="12" font-family="monospace" fill="var(--foreground)">&bull; Auto-rule classifier</text>
+                <text x="355" y="180" font-size="12" font-family="monospace" fill="var(--foreground)">&bull; chrome.alarms TTL sweep</text>
+                <text x="355" y="202" font-size="12" font-family="monospace" fill="var(--foreground)">&bull; Dedup URL normalizer</text>
+                <text x="355" y="224" font-size="12" font-family="monospace" fill="var(--foreground)">&bull; Context menu + badge</text>
+
+                <!-- Optional Local AI Box -->
+                <rect x="335" y="256" width="240" height="54" rx="4" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5,3" />
+                <text x="455" y="279" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--muted-foreground)">OPT-IN LOCAL AI (PHASE 2)</text>
+                <text x="455" y="298" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">LanguageModel Prompt API</text>
+                <line x1="455" y1="256" x2="455" y2="240" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arch-arrow)" />
+
+                <!-- Arrows SW -> Storage -->
+                <line x1="575" y1="125" x2="648" y2="100" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arch-arrow)" />
+                <line x1="575" y1="190" x2="648" y2="225" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arch-arrow)" />
+
+                <!-- Layer 1 Storage -->
+                <rect x="648" y="42" width="252" height="118" rx="4" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+                <text x="774" y="66" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--success)">LAYER 1: NATIVE TREE</text>
+                <text x="774" y="88" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--code-foreground)">chrome.bookmarks</text>
+                <text x="664" y="112" font-size="12" fill="var(--foreground)">&bull; Top-level Space folders</text>
+                <text x="664" y="132" font-size="12" fill="var(--foreground)">&bull; Native Chrome Sync works</text>
+                <text x="664" y="150" font-size="12" fill="var(--foreground)">&bull; Respect Chrome 134+ flags</text>
+
+                <!-- Layer 2 Storage -->
+                <rect x="648" y="178" width="252" height="132" rx="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2" />
+                <text x="774" y="202" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="var(--accent)">LAYER 2: KM SIDECAR</text>
+                <text x="774" y="222" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--code-foreground)">storage.local + IndexedDB</text>
+                <text x="664" y="246" font-size="12" fill="var(--foreground)">&bull; alias, space, kind, tags[]</text>
+                <text x="664" y="266" font-size="12" fill="var(--foreground)">&bull; note, ttlDays, status</text>
+                <text x="664" y="286" font-size="12" fill="var(--foreground)">&bull; canonicalUrlHash, hubIds[]</text>
+                <text x="664" y="302" font-size="12" fill="var(--muted-foreground)">Export: JSON / HTML / MD</text>
+              </svg>
+            </div>
+
+            <!-- RECONCILIATION & CHROME 134+ NOTE -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+                <div class="font-mono font-bold text-[var(--foreground)]">DUAL-LAYER RECONCILIATION</div>
+                <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                  <li>Listen to <code class="text-[var(--code-foreground)]">onCreated</code>, <code class="text-[var(--code-foreground)]">onChanged</code>, <code class="text-[var(--code-foreground)]">onMoved</code>, and <code class="text-[var(--code-foreground)]">onRemoved</code>.</li>
+                  <li>Read <code class="text-[var(--code-foreground)]">folderType</code>, <code class="text-[var(--code-foreground)]">syncing</code> (Chrome 134+), and <code class="text-[var(--code-foreground)]">unmodifiable</code> flags.</li>
+                  <li>Never alter root folders or <code class="text-[var(--code-foreground)]">unmodifiable === "managed"</code> nodes.</li>
+                  <li>Uninstall leaves every native Chrome bookmark safe in its folder.</li>
+                </ul>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+                <div class="font-mono font-bold text-[var(--foreground)]">CANONICAL DEDUP &amp; FRECENCY</div>
+                <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                  <li>Strip tracking params (<code class="text-[var(--code-foreground)]">utm_*</code>, <code class="text-[var(--code-foreground)]">fbclid</code>) before URL hashing.</li>
+                  <li>Compute <code class="text-[var(--code-foreground)]">canonicalUrlHash</code> to alert duplicates at capture time.</li>
+                  <li>Rank search with <code class="text-[var(--code-foreground)]">dateLastUsed</code> plus local <code class="text-[var(--code-foreground)]">visitCount</code> decay.</li>
+                  <li>Keep search index in IndexedDB for fast offline lookup over 10k+ links.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- MV3 PITFALL GUARDRAILS (CAUTION FORMAT: COMMAND FIRST, THEN RISK) -->
+            <div class="border border-[var(--warning)] bg-[var(--background)] p-3.5 space-y-2">
+              <div class="font-mono text-xs font-bold text-[var(--warning)]">CAUTION &mdash; MANDATORY MV3 GUARDRAILS</div>
+              <ul class="space-y-1.5 text-xs text-[var(--foreground)]">
+                <li><strong>Store all runtime state in <code class="text-[var(--code-foreground)]">chrome.storage</code>, never in global variables.</strong> Chrome stops idle service workers after about 30 seconds and wipes memory.</li>
+                <li><strong>Schedule TTL sweeps with <code class="text-[var(--code-foreground)]">chrome.alarms</code>, never <code class="text-[var(--code-foreground)]">setInterval</code>.</strong> Timers die when the service worker stops.</li>
+                <li><strong>Load icons through <code class="text-[var(--code-foreground)]">chrome-extension://&lt;ID&gt;/_favicon/?pageUrl=...&amp;size=32</code> with the <code class="text-[var(--code-foreground)]">favicon</code> permission.</strong> Legacy <code class="text-[var(--code-foreground)]">chrome://favicon/</code> URLs fail in MV3.</li>
+                <li><strong>Do not promise a runtime toggle for <code class="text-[var(--code-foreground)]">chrome_url_overrides.bookmarks</code>.</strong> Chrome keeps that override active until the user disables the extension. Chrome also allows only one override page type per extension.</li>
+                <li><strong>Keep <code class="text-[var(--code-foreground)]">LanguageModel</code> AI tagging strictly opt-in and local.</strong> Device hardware limits mean some Chrome users lack the built-in model.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL F: PERMISSIONS, PRIVACY & CHROME WEB STORE LAUNCH PLAN -->
+        <section id="panel-f" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL F &mdash; PERMISSIONS, PRIVACY &amp; CHROME WEB STORE PLAN</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">MINIMUM PRIVILEGE &middot; ZERO SERVERS</span>
+          </div>
+          <div class="p-4 space-y-4">
+
+            <!-- SINGLE PURPOSE -->
+            <div class="border border-[var(--border)] bg-[var(--background)] p-3">
+              <div class="font-mono text-xs text-[var(--muted-foreground)]">CWS SINGLE-PURPOSE STATEMENT</div>
+              <p class="text-sm font-medium text-[var(--foreground)] mt-1">
+                Organizes Chrome bookmarks locally using Spaces, short Omnibox aliases, tags, review schedules, and duplicate detection without altering Chrome Sync or sending data to external servers.
+              </p>
+            </div>
+
+            <!-- PERMISSIONS TABLE -->
+            <div class="overflow-x-auto border border-[var(--border)]">
+              <table class="w-full text-left text-xs border-collapse min-w-[660px]">
+                <thead class="bg-[var(--background)] font-mono border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="p-2.5 border-r border-[var(--border)]">Permission</th>
+                    <th class="p-2.5 border-r border-[var(--border)]">Manifest Section</th>
+                    <th class="p-2.5">Plain-English CWS Justification</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">bookmarks</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">permissions</td>
+                    <td class="p-2.5">Reads, creates, updates, and moves bookmarks inside the user's Chrome bookmark tree.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">storage</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">permissions</td>
+                    <td class="p-2.5">Saves bookmark aliases, tags, notes, Spaces, review dates, and user rules on this device.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">alarms</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">permissions</td>
+                    <td class="p-2.5">Runs periodic checks to flag bookmarks whose review schedule has expired.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">favicon</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">permissions</td>
+                    <td class="p-2.5">Shows cached website icons next to saved bookmarks in the manager interface.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">sidePanel</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">permissions</td>
+                    <td class="p-2.5">Opens the Triage Inbox, Space switcher, and Hub drawer beside the active webpage.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">contextMenus</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">permissions</td>
+                    <td class="p-2.5">Adds a right-click action to save the current page or link directly into the Inbox.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">activeTab</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">permissions</td>
+                    <td class="p-2.5">Reads the active tab URL and title only when the user triggers quick capture.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">downloads, tabs</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">optional_permissions</td>
+                    <td class="p-2.5">Requested only if the user exports backup files or captures tabs from the side panel.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-mono text-[var(--code-foreground)] border-r border-[var(--card-border)]">https://*/*, http://*/*</td>
+                    <td class="p-2.5 font-mono border-r border-[var(--card-border)]">optional_host_permissions</td>
+                    <td class="p-2.5">Requested only at runtime when the user starts an optional Dead-Link Audit. Never required on install.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- PRIVACY & STORE CHECKLIST -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+                <div class="font-mono font-bold text-[var(--success)]">PRIVACY &amp; OPEN-SOURCE TRUST</div>
+                <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                  <li>Zero remote servers, zero analytics, zero accounts required.</li>
+                  <li>Zero remote code execution; bundle all JS inside the package.</li>
+                  <li>Keep code readable; no obfuscation (minification is allowed).</li>
+                  <li>Use <code class="text-[var(--code-foreground)]">storage.local</code> instead of <code class="text-[var(--code-foreground)]">storage.sync</code> so the extension sends zero data off-device.</li>
+                </ul>
+              </div>
+              <div class="border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+                <div class="font-mono font-bold text-[var(--foreground)]">CWS LAUNCH CHECKLIST</div>
+                <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                  <li>Maintain <code class="text-[var(--code-foreground)]">CHROMEWEBSTORE.md</code> from commit one.</li>
+                  <li>Create real PNG icons at 16&times;16, 48&times;48, and 128&times;128 pixels.</li>
+                  <li>Capture current screenshots at 1280&times;800 or 640&times;400 pixels.</li>
+                  <li>Host a live Privacy Policy URL matching the disclosure form.</li>
+                  <li>Exclude <code class="text-[var(--code-foreground)]">.git</code>, <code class="text-[var(--code-foreground)]">node_modules</code>, tests, and docs from the release ZIP.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL G: OPEN-SOURCE LANDSCAPE COMPARISON MATRIX -->
+        <section id="panel-g" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL G &mdash; LANDSCAPE COMPARISON MATRIX</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">9 ENTERPRISE KM CRITERIA</span>
+          </div>
+          <div class="p-4">
+            <div class="overflow-x-auto border border-[var(--border)]">
+              <table class="w-full text-center text-xs border-collapse min-w-[700px]">
+                <thead class="bg-[var(--background)] font-mono border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="p-2.5 text-left border-r border-[var(--border)]">Criterion</th>
+                    <th class="p-2.5 border-r border-[var(--border)]">Chrome Native</th>
+                    <th class="p-2.5 border-r border-[var(--border)]">Raindrop.io</th>
+                    <th class="p-2.5 border-r border-[var(--border)]">Karakeep / Linkwarden</th>
+                    <th class="p-2.5 border-r border-[var(--border)]">Workona / Toby</th>
+                    <th class="p-2.5 bg-[var(--primary)] text-[var(--primary-foreground)]">Proposed Extension</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">Local-First Storage</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--success)]">Yes</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">Cloud</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--warning)]">Self-Host</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">Cloud</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Yes</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">Keeps Native Chrome Tree</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--success)]">Yes</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Yes</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">Go-Link Omnibox Aliases</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Yes (bm)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">Faceted Tags &amp; Kind</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--success)]">Tags</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--success)]">Tags</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--warning)]">Lists</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Full 3-Facet</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">KCS Capture Inbox</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--warning)]">Unsorted</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--warning)]">Partial</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Yes + Rules</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">TTL &amp; Freshness Decay</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Yes</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">Link-Rot &amp; Dedup Audit</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--warning)]">Paid</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--warning)]">Partial</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Opt-In Free</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">Zero Account Required</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--success)]">Yes</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">Yes</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 text-left font-medium border-r border-[var(--card-border)]">Open-Source License</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--warning)]">Client Only</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--success)]">AGPL/MIT</td>
+                    <td class="p-2.5 border-r border-[var(--card-border)] text-[var(--error)]">No</td>
+                    <td class="p-2.5 font-bold text-[var(--success)]">MIT / Apache</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-2">
+              Project: <code class="text-[var(--code-foreground)]">Vela Bookmarks</code> by <strong>499Apps</strong> (<code class="text-[var(--code-foreground)]">github.com/499apps/vela-bookmarks</code>). License: <strong>MIT</strong> (personal and commercial use).
+            </p>
+          </div>
+        </section>
+
+        <!-- PANEL H: PHASED BUILD ROADMAP -->
+        <section id="panel-h" class="bg-[var(--card)] border border-[var(--border)]">
+          <div class="panel-banner px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-sm font-bold tracking-wide text-[var(--foreground)]">PANEL H &mdash; PHASED BUILD ROADMAP &amp; SCOPE EXPLORER</h2>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">4 PHASES &middot; PARALLEL TESTS</span>
+          </div>
+          <div class="p-4 space-y-4">
+            <div id="phase-filters" class="flex flex-wrap gap-2 font-mono text-xs" role="tablist" aria-label="Roadmap phase filter"></div>
+            <div id="phase-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ENGINEERING TITLE BLOCK -->
+        <footer class="border-2 border-[var(--border)] bg-[var(--card)] font-mono text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)]">
+            <div class="p-3 space-y-1">
+              <div class="text-[var(--muted-foreground)]">PROJECT</div>
+              <div class="font-bold text-[var(--foreground)]">VELA BOOKMARKS</div>
+              <div class="text-[var(--muted-foreground)]">499APPS / GITHUB.COM/499APPS/VELA-BOOKMARKS</div>
+            </div>
+            <div class="p-3 space-y-1">
+              <div class="text-[var(--muted-foreground)]">DRAWING TITLE</div>
+              <div class="font-bold text-[var(--foreground)]">ENTERPRISE KM ARCHITECTURE</div>
+              <div class="text-[var(--muted-foreground)]">DEEP DIVE &amp; CWS BLUEPRINT</div>
+            </div>
+            <div class="p-3 grid grid-cols-2 gap-2">
+              <div>
+                <div class="text-[var(--muted-foreground)]">DOC ID</div>
+                <div class="font-bold text-[var(--foreground)]">BB-ARCH-001</div>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)]">REV</div>
+                <div class="font-bold text-[var(--foreground)]">1.0</div>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)]">DATE</div>
+                <div class="text-[var(--foreground)]">2026-12-29</div>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)]">SPEC</div>
+                <div class="text-[var(--foreground)]">MV3 / STE</div>
+              </div>
+            </div>
+            <div class="p-3 space-y-1">
+              <div class="text-[var(--muted-foreground)]">LICENSE &amp; SHOWCASE</div>
+              <div class="font-semibold text-[var(--foreground)]">MIT (PERSONAL &amp; COMMERCIAL)</div>
+              <div class="text-[var(--success)]">STATUS: SHIPPED v0.1.0 (+ 499APPS.COM)</div>
+            </div>
+          </div>
+        </footer>
+
+      </div>
+
+      <!-- RIGHT GRID COORDINATE STRIP (A-F) -->
+      <div class="hidden sm:flex flex-col justify-between border-l border-[var(--border)] bg-[var(--card)] font-mono text-xs text-[var(--muted-foreground)] w-7 shrink-0 select-none text-center">
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">A</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">B</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">C</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">D</div>
+        <div class="py-12 border-b border-[var(--border)] flex-1 flex items-center justify-center">E</div>
+        <div class="py-12 flex-1 flex items-center justify-center">F</div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM GRID COORDINATE STRIP (1-8) -->
+    <div class="grid grid-cols-8 border-t border-[var(--border)] bg-[var(--card)] font-mono text-xs text-[var(--muted-foreground)] text-center select-none">
+      <div class="py-1 border-r border-[var(--border)]">1</div>
+      <div class="py-1 border-r border-[var(--border)]">2</div>
+      <div class="py-1 border-r border-[var(--border)]">3</div>
+      <div class="py-1 border-r border-[var(--border)]">4</div>
+      <div class="py-1 border-r border-[var(--border)]">5</div>
+      <div class="py-1 border-r border-[var(--border)]">6</div>
+      <div class="py-1 border-r border-[var(--border)]">7</div>
+      <div class="py-1">8</div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- PANEL C: BEFORE / AFTER TRANSLATOR DATA ----------
+      const translatorItems = [
+        {
+          id: 'pbi',
+          label: 'PBI 1043939 (AWS Bedrock)',
+          before: {
+            path: 'Bookmarks bar / (root)',
+            title: 'Product Backlog Item 1043939 Please enable AWS bedrock model z-ai GLM 5.3',
+            metadata: 'None (no status, no expiry, no note)',
+            risk: 'Sits on the bar long after the ticket closes.'
+          },
+          after: {
+            space: 'Work',
+            alias: 'bm bedrock-pbi',
+            kind: 'Ticket',
+            tags: '#aws #bedrock #glm #request',
+            rule: 'Host dev.azure.com -> Work + Ticket + 14d TTL',
+            ttl: '14 days (auto-prompts Review Due)',
+            note: 'Track approval to enable GLM 5.3 on Bedrock.'
+          },
+          json: {
+            bookmarkId: 'bm_104',
+            alias: 'bedrock-pbi',
+            space: 'work',
+            kind: 'ticket',
+            tags: ['aws', 'bedrock', 'glm', 'request'],
+            status: 'active',
+            ttlDays: 14,
+            lastVerifiedAt: '2026-12-29',
+            hubIds: ['hub_ai_infra'],
+            note: 'Track approval to enable GLM 5.3 on Bedrock.'
+          }
+        },
+        {
+          id: 'defects',
+          label: 'P1 P2 - 2026 Defects',
+          before: {
+            path: 'Bookmarks bar / (root)',
+            title: 'P1 P2 - 2026 Defects dashboard - Overview',
+            metadata: 'None (mixed with personal folders)',
+            risk: 'Becomes stale in 2027 when dashboard rolls over.'
+          },
+          after: {
+            space: 'Work',
+            alias: 'bm p1',
+            kind: 'Dashboard',
+            tags: '#defects #p1 #p2 #2026',
+            rule: 'Title match "dashboard" -> Kind: Dashboard + 90d TTL',
+            ttl: '90 days (quarterly verify)',
+            note: 'Weekly triage board for P1 and P2 defects.'
+          },
+          json: {
+            bookmarkId: 'bm_108',
+            alias: 'p1',
+            space: 'work',
+            kind: 'dashboard',
+            tags: ['defects', 'p1', 'p2', '2026'],
+            status: 'active',
+            ttlDays: 90,
+            lastVerifiedAt: '2026-12-29',
+            hubIds: ['hub_p1_incident_kit'],
+            note: 'Weekly triage board for P1 and P2 defects.'
+          }
+        },
+        {
+          id: 'cryptic',
+          label: 'AT / Wol',
+          before: {
+            path: 'Bookmarks bar / (root)',
+            title: 'AT (and) Wol',
+            metadata: 'None (meaning lost after weeks)',
+            risk: 'Search fails because titles lack real words.'
+          },
+          after: {
+            space: 'Personal (or Work after triage)',
+            alias: 'bm at / bm wol',
+            kind: 'App',
+            tags: '#daily #shortcut',
+            rule: 'Short title (<4 chars) -> flagged in Triage Inbox',
+            ttl: 'Evergreen (manual review)',
+            note: 'Keep full page title searchable; put short label in alias.'
+          },
+          json: {
+            bookmarkId: 'bm_112',
+            alias: 'at',
+            space: 'personal',
+            kind: 'app',
+            tags: ['daily', 'shortcut'],
+            status: 'inbox',
+            ttlDays: null,
+            needsTitleReview: true,
+            note: 'Fill clear description during triage.'
+          }
+        },
+        {
+          id: 'datadog',
+          label: 'datadog folder',
+          before: {
+            path: 'Bookmarks bar / datadog / (nested items)',
+            title: 'Folder named "datadog"',
+            metadata: 'Single-parent trap against tech and plans',
+            risk: 'P1 alerts and cost charts get buried inside one vendor folder.'
+          },
+          after: {
+            space: 'Work',
+            alias: 'bm dd-hub',
+            kind: 'Hub (Map of Content)',
+            tags: '#datadog #observability #alerts',
+            rule: 'Host datadoghq.com -> Work + #datadog + Dashboard',
+            ttl: '90 days per child bookmark',
+            note: 'One Hub links canonical Datadog monitors with zero duplicates.'
+          },
+          json: {
+            hubId: 'hub_datadog',
+            title: 'Datadog Observability Kit',
+            space: 'work',
+            tags: ['datadog', 'observability'],
+            memberIds: ['bm_201', 'bm_202', 'bm_209'],
+            duplicatePolicy: 'block_canonical_hash'
+          }
+        },
+        {
+          id: 'cricut',
+          label: 'cricut / kids folders',
+          before: {
+            path: 'Bookmarks bar / cricut, kids, education',
+            title: 'Folders beside P1 defects and Datadog',
+            metadata: 'No Space boundary',
+            risk: 'Work searches surface family pages and slow focus.'
+          },
+          after: {
+            space: 'Family',
+            alias: 'bm cricut',
+            kind: 'Reference / Reading',
+            tags: '#cricut #crafts #kids #education',
+            rule: 'User Space isolation hides Family links in Work mode',
+            ttl: '365 days (Reading: 180d)',
+            note: 'Clean personal shelf synced by Chrome native folders.'
+          },
+          json: {
+            bookmarkId: 'bm_305',
+            alias: 'cricut',
+            space: 'family',
+            kind: 'reference',
+            tags: ['cricut', 'crafts'],
+            status: 'active',
+            ttlDays: 365,
+            hubIds: ['hub_home_projects'],
+            note: 'Vinyl cut templates and blade guides.'
+          }
+        },
+        {
+          id: 'default',
+          label: 'default folder',
+          before: {
+            path: 'Bookmarks bar / default',
+            title: 'Generic dumping ground folder',
+            metadata: 'No triage rule, no review prompt',
+            risk: 'Becomes a permanent graveyard of forgotten links.'
+          },
+          after: {
+            space: 'Inbox (unassigned)',
+            alias: 'None until triaged',
+            kind: 'Unclassified',
+            tags: '#needs-triage',
+            rule: 'Bulk Triage Wizard assigns Space, Kind, and Tags in batches',
+            ttl: '7 days (badge shows Inbox count)',
+            note: 'Import old links here once, then archive dead weight.'
+          },
+          json: {
+            bookmarkId: 'bm_401',
+            alias: null,
+            space: 'inbox',
+            kind: 'unclassified',
+            tags: ['needs-triage'],
+            status: 'inbox',
+            ttlDays: 7,
+            sourceFolder: 'default'
+          }
+        }
+      ];
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function renderTranslator(id) {
+        const item = translatorItems.find((x) => x.id === id) || translatorItems[0];
+        const btnWrap = document.getElementById('translator-buttons');
+        btnWrap.innerHTML = translatorItems.map((it) => {
+          const active = it.id === item.id;
+          return `<button type="button" role="tab" aria-selected="${active}" data-tr-id="${it.id}" class="px-2.5 py-1.5 font-mono text-xs border border-[var(--border)] transition-colors ${active ? 'btn-active font-semibold' : 'bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">${escapeHtml(it.label)}</button>`;
+        }).join('');
+
+        document.getElementById('translator-before').innerHTML = `
+          <div><dt class="font-mono text-[var(--muted-foreground)]">Path</dt><dd class="font-mono text-[var(--foreground)]">${escapeHtml(item.before.path)}</dd></div>
+          <div><dt class="font-mono text-[var(--muted-foreground)]">Title</dt><dd class="text-[var(--foreground)]">${escapeHtml(item.before.title)}</dd></div>
+          <div><dt class="font-mono text-[var(--muted-foreground)]">Metadata</dt><dd class="text-[var(--foreground)]">${escapeHtml(item.before.metadata)}</dd></div>
+          <div><dt class="font-mono text-[var(--muted-foreground)]">Risk</dt><dd class="text-[var(--error)]">${escapeHtml(item.before.risk)}</dd></div>
+        `;
+
+        document.getElementById('translator-after').innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div><dt class="font-mono text-[var(--muted-foreground)]">Space</dt><dd class="font-semibold text-[var(--foreground)]">${escapeHtml(item.after.space)}</dd></div>
+            <div><dt class="font-mono text-[var(--muted-foreground)]">Alias</dt><dd class="font-mono text-[var(--code-foreground)]">${escapeHtml(item.after.alias)}</dd></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><dt class="font-mono text-[var(--muted-foreground)]">Kind</dt><dd class="text-[var(--foreground)]">${escapeHtml(item.after.kind)}</dd></div>
+            <div><dt class="font-mono text-[var(--muted-foreground)]">TTL Policy</dt><dd class="text-[var(--foreground)]">${escapeHtml(item.after.ttl)}</dd></div>
+          </div>
+          <div><dt class="font-mono text-[var(--muted-foreground)]">Tags</dt><dd class="font-mono text-[var(--accent)]">${escapeHtml(item.after.tags)}</dd></div>
+          <div><dt class="font-mono text-[var(--muted-foreground)]">Auto-Rule</dt><dd class="text-[var(--foreground)]">${escapeHtml(item.after.rule)}</dd></div>
+          <div><dt class="font-mono text-[var(--muted-foreground)]">Note</dt><dd class="text-[var(--foreground)]">${escapeHtml(item.after.note)}</dd></div>
+        `;
+
+        document.getElementById('translator-json').textContent = JSON.stringify(item.json, null, 2);
+
+        btnWrap.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => renderTranslator(btn.getAttribute('data-tr-id')));
+        });
+      }
+
+      // ---------- PANEL D: LIFECYCLE STATE MACHINE ----------
+      const lifecycleStates = [
+        {
+          id: 'capture',
+          label: '01. CAPTURE',
+          trigger: 'Popup (Alt+Shift+B), context menu, or native Chrome star.',
+          api: 'chrome.bookmarks.onCreated + activeTab',
+          action: 'Accept auto-filled fields and add an optional 1-line note (< 3 sec).',
+          rule: 'Check canonicalUrlHash for duplicates. Unclassified saves enter Inbox.'
+        },
+        {
+          id: 'triage',
+          label: '02. TRIAGE',
+          trigger: 'Open Side Panel Inbox or weekly batch review.',
+          api: 'chrome.storage.local + chrome.bookmarks.move',
+          action: 'Pick Space, Kind, Tags, and optional short bm alias (< 5 sec per item).',
+          rule: 'Host rules pre-select values. Fix cryptic titles under 4 characters.'
+        },
+        {
+          id: 'active',
+          label: '03. ACTIVE',
+          trigger: 'Type bm <alias>, open a Hub, or search facets.',
+          api: 'chrome.omnibox + IndexedDB + dateLastUsed',
+          action: 'Jump straight to the link or attach it to a canonical Hub.',
+          rule: 'Each open updates visitCount and recalculates Frecency rank.'
+        },
+        {
+          id: 'review',
+          label: '04. REVIEW DUE',
+          trigger: 'TTL expires (Ticket 14-30d, Dashboard 90d, Ref 180-365d).',
+          api: 'chrome.alarms + chrome.action.setBadgeText',
+          action: 'Click Verify (resets TTL), Edit, or Archive (< 5 sec).',
+          rule: 'Unverified links show a subtle warning flag in search results.'
+        },
+        {
+          id: 'archive',
+          label: '05. ARCHIVE',
+          trigger: 'User clicks Archive, or item stays idle past grace period.',
+          api: 'chrome.bookmarks.move (Archive folder) + storage.local',
+          action: 'None needed. Restore to Active with one click at any time.',
+          rule: 'Never auto-delete. Archived links stay hidden by default but searchable.'
+        }
+      ];
+
+      function renderLifecycle(activeId) {
+        const current = lifecycleStates.find((s) => s.id === activeId) || lifecycleStates[0];
+
+        document.querySelectorAll('#lifecycle-svg .svg-node').forEach((node) => {
+          const isMatch = node.getAttribute('data-state') === current.id;
+          node.classList.toggle('svg-node-active', isMatch);
+          node.classList.toggle('svg-node-dim', !isMatch);
+        });
+
+        const btnWrap = document.getElementById('lifecycle-buttons');
+        btnWrap.innerHTML = lifecycleStates.map((st) => {
+          const active = st.id === current.id;
+          return `<button type="button" data-lc-id="${st.id}" class="px-2 py-1.5 border border-[var(--border)] transition-colors ${active ? 'btn-active font-bold' : 'bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">${escapeHtml(st.label)}</button>`;
+        }).join('');
+
+        document.getElementById('lifecycle-detail').innerHTML = `
+          <div><div class="font-mono text-[var(--muted-foreground)] mb-1">TRIGGER</div><div class="text-[var(--foreground)]">${escapeHtml(current.trigger)}</div></div>
+          <div><div class="font-mono text-[var(--muted-foreground)] mb-1">CHROME API</div><div class="font-mono text-[var(--code-foreground)]">${escapeHtml(current.api)}</div></div>
+          <div><div class="font-mono text-[var(--muted-foreground)] mb-1">USER ACTION</div><div class="text-[var(--foreground)]">${escapeHtml(current.action)}</div></div>
+          <div><div class="font-mono text-[var(--muted-foreground)] mb-1">AUTO RULE</div><div class="text-[var(--foreground)]">${escapeHtml(current.rule)}</div></div>
+        `;
+
+        btnWrap.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => renderLifecycle(btn.getAttribute('data-lc-id')));
+        });
+      }
+
+      document.querySelectorAll('#lifecycle-svg .svg-node').forEach((node) => {
+        node.addEventListener('click', () => renderLifecycle(node.getAttribute('data-state')));
+      });
+
+      // ---------- PANEL H: PHASED ROADMAP ----------
+      const phases = [
+        {
+          id: 'p1',
+          tag: 'Phase 1: MVP',
+          title: 'Phase 1 â€” Foundation & Core Capture',
+          deliverables: [
+            'MV3 scaffold, TypeScript build, real 16/48/128 PNG icons.',
+            'Dual-layer sync engine with Chrome 134+ folder flags.',
+            'Quick-Capture Popup (Alt+Shift+B) with 1-line note and duplicate hash check.',
+            'Omnibox go-links (bm <alias>) and Frecency search.',
+            'Top-level Space switcher (Work, Personal, Family, Projects).'
+          ],
+          tests: 'Run parallel unit tests on URL normalizer, sidecar reconciliation, and alias lookup.',
+          exit: 'Install unpacked in Chrome with zero console errors; save and jump in under 3 seconds.'
+        },
+        {
+          id: 'p2',
+          tag: 'Phase 2: Governance',
+          title: 'Phase 2 â€” Taxonomy, Auto-Rules & TTL',
+          deliverables: [
+            'Side Panel Triage Inbox with batch Space, Kind, and Tag assignment.',
+            'Host-based auto-rule engine (for example, dev.azure.com -> Ticket).',
+            'chrome.alarms TTL sweep engine with Review Due badge count.',
+            'Cold Archive flow with one-click Restore (zero auto-delete).',
+            'Optional opt-in local AI tag suggestions (LanguageModel Prompt API).'
+          ],
+          tests: 'Verify alarm scheduling, SW restart persistence in storage.local, and TTL transitions.',
+          exit: '100% of screenshot sample items translate cleanly with zero manual folder nesting.'
+        },
+        {
+          id: 'p3',
+          tag: 'Phase 3: Health & Hubs',
+          title: 'Phase 3 â€” Hubs, Health Audit & Backup',
+          deliverables: [
+            'Full Knowledge Hub page with faceted filters and bulk editor.',
+            'Canonical Hubs (Maps of Content) linking IDs with zero URL copies.',
+            'Optional runtime host permission for Dead-Link Audit (HEAD/GET checks).',
+            'Duplicate Merger tool using canonicalUrlHash.',
+            'Offline Export/Import in JSON sidecar, Netscape HTML, and Markdown.'
+          ],
+          tests: 'Benchmark IndexedDB search over 10,000 bookmarks; verify export round-trip integrity.',
+          exit: 'Zero data loss on uninstall or re-import; audit runs only after explicit user click.'
+        },
+        {
+          id: 'p4',
+          tag: 'Phase 4: CWS Launch',
+          title: 'Phase 4 â€” Hardening & Chrome Web Store',
+          deliverables: [
+            'Finalize CHROMEWEBSTORE.md, single-purpose line, and justifications.',
+            'Publish live Privacy Policy URL matching data disclosure form.',
+            'Capture 1280x800 store screenshots and 440x280 promo tile.',
+            'Add release ZIP script excluding .git, node_modules, tests, and docs.',
+            'Open-source repo polish: README, LICENSE, CONTRIBUTING, CI.'
+          ],
+          tests: 'Run full pre-publish checklist, manifest audit, and clean-profile ZIP install test.',
+          exit: 'Package passes Chrome Web Store review on first submission.'
+        }
+      ];
+
+      function renderRoadmap(filterId) {
+        const filters = [{ id: 'all', label: 'All Phases' }].concat(
+          phases.map((p) => ({ id: p.id, label: p.tag }))
+        );
+
+        const filterWrap = document.getElementById('phase-filters');
+        filterWrap.innerHTML = filters.map((f) => {
+          const active = f.id === filterId;
+          return `<button type="button" role="tab" aria-selected="${active}" data-ph-id="${f.id}" class="px-2.5 py-1.5 border border-[var(--border)] transition-colors ${active ? 'btn-active font-bold' : 'bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">${escapeHtml(f.label)}</button>`;
+        }).join('');
+
+        const shown = filterId === 'all' ? phases : phases.filter((p) => p.id === filterId);
+        document.getElementById('phase-cards').innerHTML = shown.map((p) => `
+          <article class="border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5 text-xs ${shown.length === 1 ? 'md:col-span-2' : ''}">
+            <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${escapeHtml(p.title)}</h3>
+              <span class="font-mono px-1.5 py-0.5 border border-[var(--primary)] text-[var(--primary)]">${escapeHtml(p.tag.toUpperCase())}</span>
+            </div>
+            <div>
+              <div class="font-mono text-[var(--muted-foreground)] mb-1">DELIVERABLES</div>
+              <ul class="list-disc pl-4 space-y-1 text-[var(--foreground)]">
+                ${p.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="pt-2 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div><div class="font-mono text-[var(--muted-foreground)]">TEST STRATEGY</div><div class="text-[var(--foreground)] mt-0.5">${escapeHtml(p.tests)}</div></div>
+              <div><div class="font-mono text-[var(--muted-foreground)]">EXIT CRITERIA</div><div class="text-[var(--success)] mt-0.5">${escapeHtml(p.exit)}</div></div>
+            </div>
+          </article>
+        `).join('');
+
+        filterWrap.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => renderRoadmap(btn.getAttribute('data-ph-id')));
+        });
+      }
+
+      // Initialize interactive panels
+      renderTranslator('pbi');
+      renderLifecycle('capture');
+      renderRoadmap('all');
+    })();
+  </script>
+</body>
+</html>
+

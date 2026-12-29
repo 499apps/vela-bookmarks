@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vela Bookmarks — Side Panel</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="sp-header">
+    <div class="sp-title">
+      <img src="../icons/icon-48.png" width="20" height="20" alt="Vela Bookmarks" />
+      <span>Vela Bookmarks</span>
+    </div>
+    <div class="sp-header-btns">
+      <button id="btn-save-tab" class="btn btn-sm btn-primary" type="button">+ Save Tab</button>
+      <button id="btn-open-hub" class="btn btn-sm" type="button" title="Open Full Knowledge Hub">Hub</button>
+    </div>
+  </header>
+
+  <nav class="sp-tabs" role="tablist">
+    <button type="button" class="sp-tab active" data-tab="search" role="tab">Search</button>
+    <button type="button" class="sp-tab" data-tab="inbox" role="tab">Inbox <span id="cnt-inbox" class="badge">0</span></button>
+    <button type="button" class="sp-tab" data-tab="hubs" role="tab">Hubs</button>
+    <button type="button" class="sp-tab" data-tab="review" role="tab">Review <span id="cnt-review" class="badge">0</span></button>
+  </nav>
+
+  <main class="sp-main">
+    <!-- SEARCH TAB -->
+    <section id="tab-search" class="sp-section">
+      <div id="sp-dropzone" class="sp-search-box">
+        <input id="sp-query" type="search" placeholder="Search title, domain:, topic:, color:, #tag..." />
+        <button id="btn-img-upload" class="btn btn-sm" type="button" title="Search by image">Image</button>
+        <input id="sp-img-input" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <div id="sp-visual-banner" class="visual-banner hidden">
+        <img id="sp-visual-thumb" alt="Visual query" width="44" height="32" />
+        <div class="visual-banner-info">
+          <div class="visual-banner-title">Visual similarity active</div>
+          <div id="sp-visual-colors" class="swatch-row"></div>
+        </div>
+        <button id="btn-clear-visual" class="btn btn-sm" type="button">Clear</button>
+      </div>
+
+      <div id="sp-quick-chips" class="chip-strip"></div>
+      <div id="sp-search-results" class="card-list"></div>
+    </section>
+
+    <!-- INBOX TAB -->
+    <section id="tab-inbox" class="sp-section hidden">
+      <div class="muted section-hint">Assign Space and Kind to clear your Triage Inbox.</div>
+      <div id="sp-inbox-list" class="card-list"></div>
+    </section>
+
+    <!-- HUBS TAB -->
+    <section id="tab-hubs" class="sp-section hidden">
+      <div class="muted section-hint">Open a curated link pack in one click.</div>
+      <div id="sp-hubs-list" class="card-list"></div>
+    </section>
+
+    <!-- REVIEW TAB -->
+    <section id="tab-review" class="sp-section hidden">
+      <div class="review-bar">
+        <span class="muted">Expired TTL or cryptic titles.</span>
+        <button id="btn-run-sweep" class="btn btn-sm" type="button">Sweep TTL</button>
+      </div>
+      <div id="sp-review-list" class="card-list"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

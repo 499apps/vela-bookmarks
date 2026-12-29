@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "Vela Bookmarks",
+  "short_name": "VelaBM",
+  "version": "0.1.0",
+  "author": "499Apps",
+  "homepage_url": "https://499apps.com/vela-bookmarks/",
+  "description": "Organize bookmarks with Spaces, short aliases, topics, domain filters, visual image search, and review reminders. 100% local.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Vela Bookmarks — Quick Capture & Search",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "chrome_url_overrides": {
+    "bookmarks": "manager/manager.html"
+  },
+  "omnibox": {
+    "keyword": "bm"
+  },
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "alarms",
+    "favicon",
+    "sidePanel",
+    "contextMenus",
+    "activeTab",
+    "tabs"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "Open Quick Capture and search popup"
+    },
+    "open-side-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+K"
+      },
+      "description": "Open the Vela Bookmarks Side Panel"
+    },
+    "open-manager": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Open the Full Knowledge Hub"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "slug": "vela-bookmarks",
+  "name": "Vela Bookmarks",
+  "shortName": "VelaBM",
+  "studio": "499Apps",
+  "siteUrl": "https://499apps.com/vela-bookmarks/",
+  "githubUrl": "https://github.com/499apps/vela-bookmarks",
+  "issuesUrl": "https://github.com/499apps/vela-bookmarks/issues",
+  "privacyPolicyUrl": "https://499apps.com/vela-bookmarks/privacy/",
+  "supportEmail": "support@499apps.com",
+  "license": "MIT",
+  "personalUse": true,
+  "commercialUse": true,
+  "openSource": true,
+  "category": "Productivity",
+  "platform": "Chrome Extension (Manifest V3)",
+  "version": "0.1.0",
+  "privacy": "100% local, zero servers, zero accounts, zero tracking",
+  "tagline": "Enterprise-grade bookmark management with Spaces, short aliases, topic and domain filters, visual image search, and review reminders.",
+  "highlights": [
+    "Split Work, Personal, Family, Projects, and Inbox into separate Spaces.",
+    "Jump straight to any link with Omnibox aliases (bm <alias>).",
+    "Search by image (drop, paste, upload, or Similar), dominant color, topic, domain, kind, or tag.",
+    "Keep Chrome's native bookmark tree and Chrome Sync intact with zero lock-in.",
+    "Flag aging tickets and dashboards with TTL review schedules and merge duplicate URLs.",
+    "Export backups to JSON, Netscape HTML, or Markdown anytime."
+  ],
+  "icon": "extension/icons/icon-128.png",
+  "chromeWebStoreId": "ecaebomhofncpcnajddnmknlocmibfdg",
+  "chromeWebStoreStatus": "ready-for-submission",
+  "chromeWebStoreUrl": "https://chromewebstore.google.com/detail/ecaebomhofncpcnajddnmknlocmibfdg"
+}

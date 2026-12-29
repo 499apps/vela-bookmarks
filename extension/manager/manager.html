@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vela Bookmarks — Knowledge Hub</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <link rel="stylesheet" href="manager.css" />
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="mh-header">
+    <div class="mh-brand">
+      <img src="../icons/icon-48.png" width="26" height="26" alt="Vela Bookmarks" />
+      <div>
+        <div class="mh-brand-title">Vela Bookmarks</div>
+        <div class="mh-brand-sub">Knowledge Hub</div>
+      </div>
+    </div>
+
+    <div id="omni-dropzone" class="omni-wrap">
+      <input id="omni-search" type="search" placeholder="Search title, bm alias, domain:aws.amazon.com, topic:cloud, color:blue, or drop/paste an image..." autocomplete="off" />
+      <button id="btn-img-search" class="btn btn-sm btn-primary" type="button" title="Search bookmarks by image">Search by Image</button>
+      <input id="img-search-input" type="file" accept="image/*" class="hidden" />
+    </div>
+
+    <div class="mh-controls">
+      <div class="view-toggle" role="group" aria-label="View mode">
+        <button id="btn-view-gallery" class="btn btn-sm active" type="button">Gallery</button>
+        <button id="btn-view-table" class="btn btn-sm" type="button">Table</button>
+      </div>
+      <button id="btn-health" class="btn btn-sm" type="button">Health &amp; Cleanup</button>
+      <button id="btn-rules" class="btn btn-sm" type="button">Rules &amp; Backup</button>
+      <button id="btn-theme" class="btn btn-sm" type="button" title="Toggle light or dark theme">Theme</button>
+    </div>
+  </header>
+
+  <!-- OPERATOR HINT BAR -->
+  <div class="hint-bar">
+    <span class="muted">Quick filters:</span>
+    <button type="button" class="hint-chip" data-op="domain:">domain:</button>
+    <button type="button" class="hint-chip" data-op="topic:">topic:</button>
+    <button type="button" class="hint-chip" data-op="space:">space:</button>
+    <button type="button" class="hint-chip" data-op="kind:">kind:</button>
+    <button type="button" class="hint-chip" data-op="color:blue">color:blue</button>
+    <button type="button" class="hint-chip" data-op="has:image">has:image</button>
+    <button type="button" class="hint-chip" data-op="is:dup">is:dup</button>
+    <button type="button" class="hint-chip" data-op="is:cryptic">is:cryptic</button>
+    <button type="button" class="hint-chip" data-op="is:stale">is:stale</button>
+    <span class="hint-tip muted">Tip: Press Ctrl+V to search by clipboard screenshot.</span>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div class="mh-shell">
+    <!-- LEFT FACET SIDEBAR -->
+    <aside class="mh-sidebar" id="mh-sidebar">
+      <div class="facet-group">
+        <div class="facet-title">Spaces</div>
+        <div id="facet-spaces" class="facet-list"></div>
+      </div>
+
+      <div class="facet-group">
+        <div class="facet-title-row">
+          <span class="facet-title">Hubs (Link Packs)</span>
+          <button id="btn-new-hub" class="btn btn-sm" type="button">+ New</button>
+        </div>
+        <div id="facet-hubs" class="facet-list"></div>
+      </div>
+
+      <div class="facet-group">
+        <div class="facet-title">Topics</div>
+        <div id="facet-topics" class="facet-list"></div>
+      </div>
+
+      <div class="facet-group">
+        <div class="facet-title">Top Domains</div>
+        <div id="facet-domains" class="facet-list"></div>
+      </div>
+
+      <div class="facet-group">
+        <div class="facet-title">Asset Kinds</div>
+        <div id="facet-kinds" class="facet-list"></div>
+      </div>
+
+      <div class="facet-group">
+        <div class="facet-title">Visual Colors</div>
+        <div id="facet-colors" class="color-grid"></div>
+      </div>
+
+      <div class="facet-group">
+        <div class="facet-title">Lifecycle &amp; Health</div>
+        <div id="facet-health" class="facet-list"></div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="mh-main">
+      <!-- ACTIVE VISUAL QUERY BANNER -->
+      <div id="visual-banner" class="visual-banner hidden">
+        <img id="visual-query-img" alt="Visual query preview" width="84" height="54" />
+        <div class="visual-banner-body">
+          <div class="visual-banner-title">Searching by Visual Similarity</div>
+          <div class="visual-banner-meta">
+            <span id="visual-query-swatches" class="swatch-strip"></span>
+            <label class="threshold-label">
+              Min match: <strong id="visual-threshold-val">22%</strong>
+              <input id="visual-threshold" type="range" min="10" max="85" value="22" />
+            </label>
+          </div>
+        </div>
+        <button id="btn-clear-visual" class="btn btn-sm" type="button">Clear Image Search</button>
+      </div>
+
+      <!-- ACTIVE FILTER BAR -->
+      <div class="results-toolbar">
+        <div class="results-summary">
+          <strong id="results-count">0</strong> bookmarks
+          <span id="active-filter-chips" class="active-chips"></span>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-index-favicons" class="btn btn-sm" type="button" title="Build local color and logo index from favicons">Index Icons</button>
+          <button id="btn-sync" class="btn btn-sm" type="button">Sync</button>
+          <button id="btn-clear-filters" class="btn btn-sm hidden" type="button">Clear Filters</button>
+        </div>
+      </div>
+
+      <!-- HEALTH & CLEANUP VIEW -->
+      <section id="health-panel" class="health-panel hidden">
+        <div class="health-header">
+          <h2>Health, Hygiene &amp; Bulk Triage</h2>
+          <button id="btn-close-health" class="btn btn-sm" type="button">Back to Bookmarks</button>
+        </div>
+
+        <div class="health-grid">
+          <div class="health-card">
+            <h3>Bulk Folder Triage</h3>
+            <p class="muted">Reclassify an entire native folder (such as <code>default</code> or <code>datadog</code>) in one step.</p>
+            <div class="form-row">
+              <select id="bulk-folder"></select>
+              <select id="bulk-space">
+                <option value="work">Work</option>
+                <option value="personal">Personal</option>
+                <option value="family">Family</option>
+                <option value="projects">Projects</option>
+              </select>
+              <select id="bulk-kind">
+                <option value="app">App</option>
+                <option value="dashboard">Dashboard</option>
+                <option value="runbook">Runbook</option>
+                <option value="ticket">Ticket</option>
+                <option value="reference">Reference</option>
+                <option value="reading">Reading</option>
+              </select>
+              <button id="btn-apply-bulk" class="btn btn-primary btn-sm" type="button">Apply</button>
+            </div>
+          </div>
+
+          <div class="health-card">
+            <h3>Visual Search Index</h3>
+            <p class="muted">Compute local color and shape fingerprints for existing favicons so visual search works immediately.</p>
+            <div class="form-row">
+              <button id="btn-health-index" class="btn btn-primary btn-sm" type="button">Build Icon Index</button>
+              <span id="index-progress" class="muted mono"></span>
+            </div>
+          </div>
+
+          <div class="health-card">
+            <h3>Opt-In Dead-Link Audit</h3>
+            <p class="muted">Requests temporary website permission only when you click Start. Runs 100% inside your browser.</p>
+            <div class="form-row">
+              <button id="btn-start-audit" class="btn btn-primary btn-sm" type="button">Start Audit</button>
+              <button id="btn-revoke-audit" class="btn btn-sm hidden" type="button">Revoke Permission</button>
+              <span id="audit-progress" class="muted mono"></span>
+            </div>
+            <div id="audit-results" class="audit-results"></div>
+          </div>
+
+          <div class="health-card">
+            <h3>TTL Freshness Sweep</h3>
+            <p class="muted">Check every active bookmark against its review schedule and flag overdue items.</p>
+            <div class="form-row">
+              <button id="btn-health-sweep" class="btn btn-sm" type="button">Run Sweep Now</button>
+              <span id="sweep-result" class="muted mono"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="health-section">
+          <h3>Duplicate URL Groups (<span id="dup-group-count">0</span>)</h3>
+          <div id="dup-groups" class="dup-groups"></div>
+        </div>
+
+        <div class="health-section">
+          <h3>Cryptic Titles (<span id="cryptic-list-count">0</span>)</h3>
+          <div id="cryptic-list" class="cryptic-list"></div>
+        </div>
+      </section>
+
+      <!-- BOOKMARKS RESULTS -->
+      <section id="results-container"></section>
+    </main>
+  </div>
+
+  <!-- EDIT BOOKMARK MODAL -->
+  <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-backdrop" data-close-modal="edit-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Edit Bookmark</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="edit-modal">Close</button>
+      </div>
+      <form id="edit-form" class="modal-body">
+        <input id="e-id" type="hidden" />
+        <div class="edit-img-row">
+          <div id="e-img-preview" class="edit-img-preview">No image</div>
+          <div class="edit-img-btns">
+            <button id="btn-e-upload-img" class="btn btn-sm" type="button">Upload Cover Image</button>
+            <button id="btn-e-clear-img" class="btn btn-sm btn-danger" type="button">Remove Image</button>
+            <input id="e-img-input" type="file" accept="image/*" class="hidden" />
+            <span class="muted">You can also paste an image (Ctrl+V) while editing.</span>
+          </div>
+        </div>
+        <label class="field">
+          <span>Title</span>
+          <input id="e-title" type="text" required />
+        </label>
+        <label class="field">
+          <span>URL</span>
+          <input id="e-url" type="url" required />
+        </label>
+        <div class="grid-3">
+          <label class="field">
+            <span>Alias (<code>bm</code>)</span>
+            <input id="e-alias" type="text" />
+          </label>
+          <label class="field">
+            <span>Space</span>
+            <select id="e-space">
+              <option value="work">Work</option>
+              <option value="personal">Personal</option>
+              <option value="family">Family</option>
+              <option value="projects">Projects</option>
+              <option value="inbox">Inbox</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Kind</span>
+            <select id="e-kind">
+              <option value="app">App</option>
+              <option value="dashboard">Dashboard</option>
+              <option value="runbook">Runbook</option>
+              <option value="ticket">Ticket</option>
+              <option value="reference">Reference</option>
+              <option value="reading">Reading</option>
+              <option value="unclassified">Unclassified</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Topics (comma separated)</span>
+            <input id="e-topics" type="text" />
+          </label>
+          <label class="field">
+            <span>Tags (comma separated)</span>
+            <input id="e-tags" type="text" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Status</span>
+            <select id="e-status">
+              <option value="active">Active</option>
+              <option value="inbox">Inbox</option>
+              <option value="review_due">Review Due</option>
+              <option value="archived">Archived</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Review TTL (days, blank = manual)</span>
+            <input id="e-ttl" type="number" min="0" max="3650" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Why I saved this (Note)</span>
+          <textarea id="e-note" rows="2"></textarea>
+        </label>
+        <div class="field">
+          <span>Hubs (Maps of Content)</span>
+          <div id="e-hubs-checks" class="hub-checks"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-e-delete" class="btn btn-danger" type="button">Delete Bookmark</button>
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HUB MODAL -->
+  <div id="hub-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hub-modal-title">
+    <div class="modal-backdrop" data-close-modal="hub-modal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="hub-modal-title">Create Hub (Link Pack)</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="hub-modal">Close</button>
+      </div>
+      <form id="hub-form" class="modal-body">
+        <label class="field">
+          <span>Hub Title</span>
+          <input id="h-title" type="text" placeholder="e.g. P1 Incident Kit" required />
+        </label>
+        <label class="field">
+          <span>Space</span>
+          <select id="h-space">
+            <option value="work">Work</option>
+            <option value="personal">Personal</option>
+            <option value="family">Family</option>
+            <option value="projects">Projects</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <input id="h-desc" type="text" placeholder="Canonical links for weekly review" />
+        </label>
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Create Hub</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RULES & BACKUP MODAL -->
+  <div id="rules-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+    <div class="modal-backdrop" data-close-modal="rules-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="rules-modal-title">Auto-Rules &amp; Backup</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="rules-modal">Close</button>
+      </div>
+      <div class="modal-body">
+        <section class="rules-section">
+          <h4>Add Custom Auto-Rule</h4>
+          <form id="rule-form" class="rule-form">
+            <select id="r-type">
+              <option value="host">Host contains</option>
+              <option value="title">Title contains</option>
+              <option value="folder">Folder contains</option>
+            </select>
+            <input id="r-pattern" type="text" placeholder="e.g. notion.so" required />
+            <select id="r-space">
+              <option value="work">Work</option>
+              <option value="personal">Personal</option>
+              <option value="family">Family</option>
+              <option value="projects">Projects</option>
+            </select>
+            <select id="r-kind">
+              <option value="app">App</option>
+              <option value="dashboard">Dashboard</option>
+              <option value="runbook">Runbook</option>
+              <option value="ticket">Ticket</option>
+              <option value="reference">Reference</option>
+              <option value="reading">Reading</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">Add</button>
+          </form>
+          <div id="rules-list" class="rules-list"></div>
+        </section>
+
+        <section class="rules-section">
+          <h4>Export &amp; Import (100% Local)</h4>
+          <div class="backup-btns">
+            <button id="btn-export-json" class="btn btn-sm" type="button">Export JSON Backup</button>
+            <button id="btn-export-html" class="btn btn-sm" type="button">Export Netscape HTML</button>
+            <button id="btn-export-md" class="btn btn-sm" type="button">Export Markdown Index</button>
+            <button id="btn-import-json" class="btn btn-sm btn-primary" type="button">Import JSON Backup</button>
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </section>
+
+        <section class="rules-section">
+          <h4>About &amp; Open Source</h4>
+          <p class="muted" style="margin:0;font-size:12px;">
+            Made by <a href="https://499apps.com/vela-bookmarks/" target="_blank" rel="noopener">499Apps</a>.
+            MIT License &mdash; free for personal and commercial use.
+            Source code: <a href="https://github.com/499apps/vela-bookmarks" target="_blank" rel="noopener">github.com/499apps/vela-bookmarks</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for per-card cover upload -->
+  <input id="card-img-input" type="file" accept="image/*" class="hidden" />
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="manager.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vela Bookmarks — Quick Capture</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="pop-header">
+    <div class="pop-brand">
+      <img src="../icons/icon-48.png" alt="Vela Bookmarks" width="22" height="22" />
+      <span>Vela Bookmarks</span>
+    </div>
+    <div class="pop-actions">
+      <button id="btn-open-panel" class="btn btn-sm" type="button" title="Open Side Panel">Side Panel</button>
+      <button id="btn-open-manager" class="btn btn-sm btn-primary" type="button" title="Open Full Knowledge Hub">Full Hub</button>
+    </div>
+  </header>
+
+  <section class="pop-search">
+    <input id="quick-search" type="search" placeholder="Jump: alias, title, domain: or topic:..." autocomplete="off" />
+    <div id="quick-results" class="quick-results hidden"></div>
+  </section>
+
+  <main class="pop-body">
+    <div id="dup-banner" class="dup-banner hidden"></div>
+
+    <div class="snap-row">
+      <div class="snap-preview" id="snap-preview">
+        <span class="muted">No preview</span>
+      </div>
+      <div class="snap-meta">
+        <label class="snap-toggle">
+          <input id="chk-capture-img" type="checkbox" checked />
+          <span>Save visual snapshot</span>
+        </label>
+        <div id="snap-colors" class="snap-colors"></div>
+        <div id="snap-domain" class="muted mono domain-text"></div>
+      </div>
+    </div>
+
+    <form id="capture-form" class="capture-form">
+      <label class="field">
+        <span>Title</span>
+        <input id="f-title" type="text" required />
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Alias (<code>bm &lt;alias&gt;</code>)</span>
+          <input id="f-alias" type="text" placeholder="e.g. p1, dd-alerts" />
+        </label>
+        <label class="field">
+          <span>Space</span>
+          <select id="f-space">
+            <option value="work">Work</option>
+            <option value="personal">Personal</option>
+            <option value="family">Family</option>
+            <option value="projects">Projects</option>
+            <option value="inbox">Inbox</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Kind</span>
+          <select id="f-kind">
+            <option value="app">App</option>
+            <option value="dashboard">Dashboard</option>
+            <option value="runbook">Runbook</option>
+            <option value="ticket">Ticket</option>
+            <option value="reference">Reference</option>
+            <option value="reading">Reading</option>
+            <option value="unclassified">Unclassified</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Review TTL (days)</span>
+          <input id="f-ttl" type="number" min="0" max="3650" placeholder="Blank = manual" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Topics (comma separated)</span>
+        <input id="f-topics" type="text" placeholder="AWS &amp; Cloud, Observability" />
+      </label>
+
+      <label class="field">
+        <span>Why I saved this (optional note)</span>
+        <input id="f-note" type="text" placeholder="Short context for future search" />
+      </label>
+
+      <div class="form-footer">
+        <span id="rule-hint" class="muted mono rule-hint"></span>
+        <button id="btn-save" class="btn btn-primary" type="submit">Save Bookmark</button>
+      </div>
+    </form>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
