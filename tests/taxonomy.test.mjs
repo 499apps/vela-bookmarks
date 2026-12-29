@@ -55,6 +55,15 @@ test('classifyBookmark maps screenshot items into enterprise KM facets', () => {
   });
   assert.equal(defaultFolder.space, 'inbox');
   assert.equal(defaultFolder.status, 'inbox');
+
+  const vsts = classifyBookmark({
+    title: '01 Cricut Epics',
+    url: 'https://cricut.visualstudio.com/org/_workitems',
+    folderPath: 'Bookmarks bar'
+  });
+  assert.equal(vsts.space, 'work');
+  assert.equal(vsts.kind, 'ticket');
+  assert.ok(vsts.topics.includes('Agile & Tickets'));
 });
 
 test('custom rules take priority over built-in starter rules', () => {

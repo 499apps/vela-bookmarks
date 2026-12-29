@@ -16,7 +16,7 @@ import {
   upsertHub,
   verifyRecord
 } from '../shared/storage.js';
-import { searchBookmarks } from '../shared/search-engine.js';
+import { applyTableFilterAndSort, searchBookmarks } from '../shared/search-engine.js';
 import { isHttpUrl } from '../shared/url-utils.js';
 import {
   exportToJson,
@@ -68,6 +68,39 @@ const filters = {
   onlyCryptic: false,
   onlyWithImage: false
 };
+
+const tableSort = { key: '', dir: 'asc' };
+const tableFilters = {
+  title: '',
+  domain: '',
+  alias: '',
+  space: 'all',
+  kind: 'all',
+  topics: '',
+  status: 'all'
+};
+
+function hasActiveTableFilters() {
+  return Boolean(
+    tableFilters.title.trim() ||
+    tableFilters.domain.trim() ||
+    tableFilters.alias.trim() ||
+    tableFilters.space !== 'all' ||
+    tableFilters.kind !== 'all' ||
+    tableFilters.topics.trim() ||
+    tableFilters.status !== 'all'
+  );
+}
+
+function clearTableFilters() {
+  tableFilters.title = '';
+  tableFilters.domain = '';
+  tableFilters.alias = '';
+  tableFilters.space = 'all';
+  tableFilters.kind = 'all';
+  tableFilters.topics = '';
+  tableFilters.status = 'all';
+}
 
 function showToast(msg) {
   const t = el('toast');
@@ -135,6 +168,11 @@ function resetFilters() {
   filters.onlyDuplicates = false;
   filters.onlyCryptic = false;
   filters.onlyWithImage = false;
+  clearTableFilters();
+  tableSort.key = '';
+  tableSort.dir = 'asc';
+  const existingTable = el('results-container').querySelector('table.bm-table');
+  if (existingTable) syncTableHeaderState(existingTable, true);
   el('omni-search').value = '';
   visualQuery = null;
   updateVisualBanner();
@@ -153,6 +191,7 @@ function hasActiveFilter() {
     filters.onlyDuplicates ||
     filters.onlyCryptic ||
     filters.onlyWithImage ||
+    hasActiveTableFilters() ||
     el('omni-search').value.trim() ||
     visualQuery
   );
@@ -365,16 +404,159 @@ function renderStatusBadge(item) {
   return '<span class="badge badge-success">Active</span>';
 }
 
+function ensureTableShell(wrap) {
+  let table = wrap.querySelector('table.bm-table');
+  if (table) return table;
+
+  const cols = [
+    { key: 'title', label: 'Title' },
+    { key: 'domain', label: 'Domain' },
+    { key: 'alias', label: 'Alias' },
+    { key: 'space', label: 'Space' },
+    { key: 'kind', label: 'Kind' },
+    { key: 'topics', label: 'Topics' },
+    { key: 'status', label: 'Status' },
+    { key: 'updated', label: 'Updated' }
+  ];
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table class="bm-table">
+        <thead>
+          <tr class="sort-header-row">
+            ${cols.map((c) => `
+              <th data-sort-col="${c.key}" aria-sort="none">
+                <button type="button" class="th-sort-btn" data-sort-key="${c.key}">
+                  <span>${c.label}</span>
+                  <span class="sort-ind" aria-hidden="true">&#8645;</span>
+                </button>
+              </th>
+            `).join('')}
+            <th>Actions</th>
+          </tr>
+          <tr class="col-filter-row">
+            <th><input type="search" class="col-filter-input" data-col-filter="title" placeholder="Filter title..." aria-label="Filter by title" /></th>
+            <th><input type="search" class="col-filter-input" data-col-filter="domain" placeholder="Filter domain..." aria-label="Filter by domain" /></th>
+            <th><input type="search" class="col-filter-input" data-col-filter="alias" placeholder="Filter alias..." aria-label="Filter by alias" /></th>
+            <th>
+              <select class="col-filter-select" data-col-filter="space" aria-label="Filter by space">
+                <option value="all">All</option>
+                <option value="work">Work</option>
+                <option value="personal">Personal</option>
+                <option value="family">Family</option>
+                <option value="projects">Projects</option>
+                <option value="inbox">Inbox</option>
+              </select>
+            </th>
+            <th>
+              <select class="col-filter-select" data-col-filter="kind" aria-label="Filter by kind">
+                <option value="all">All</option>
+                <option value="app">App</option>
+                <option value="dashboard">Dashboard</option>
+                <option value="runbook">Runbook</option>
+                <option value="ticket">Ticket</option>
+                <option value="reference">Reference</option>
+                <option value="reading">Reading</option>
+                <option value="unclassified">Unclassified</option>
+              </select>
+            </th>
+            <th><input type="search" class="col-filter-input" data-col-filter="topics" placeholder="Filter topic/tag..." aria-label="Filter by topic or tag" /></th>
+            <th>
+              <select class="col-filter-select" data-col-filter="status" aria-label="Filter by status">
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="inbox">Inbox</option>
+                <option value="review_due">Review Due</option>
+                <option value="archived">Archived</option>
+              </select>
+            </th>
+            <th class="muted" style="font-size:12px;">&mdash;</th>
+            <th><button type="button" id="btn-clear-table-filters" class="btn btn-sm">Clear</button></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  `;
+
+  table = wrap.querySelector('table.bm-table');
+
+  // Sort header click cycles: none -> asc -> desc -> none.
+  table.querySelectorAll('.th-sort-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-sort-key');
+      if (tableSort.key !== key) {
+        tableSort.key = key;
+        tableSort.dir = 'asc';
+      } else if (tableSort.dir === 'asc') {
+        tableSort.dir = 'desc';
+      } else {
+        tableSort.key = '';
+        tableSort.dir = 'asc';
+      }
+      render();
+    });
+  });
+
+  // Column filter listeners wired once so inputs keep focus while typing.
+  table.querySelectorAll('[data-col-filter]').forEach((ctrl) => {
+    const key = ctrl.getAttribute('data-col-filter');
+    const eventName = ctrl.tagName === 'SELECT' ? 'change' : 'input';
+    ctrl.addEventListener(eventName, () => {
+      tableFilters[key] = ctrl.value;
+      render();
+    });
+  });
+
+  table.querySelector('#btn-clear-table-filters').addEventListener('click', () => {
+    clearTableFilters();
+    tableSort.key = '';
+    tableSort.dir = 'asc';
+    syncTableHeaderState(table, true);
+    render();
+  });
+
+  return table;
+}
+
+function syncTableHeaderState(table, forceSyncInputs = false) {
+  table.querySelectorAll('th[data-sort-col]').forEach((th) => {
+    const col = th.getAttribute('data-sort-col');
+    const ind = th.querySelector('.sort-ind');
+    if (tableSort.key === col) {
+      th.setAttribute('aria-sort', tableSort.dir === 'asc' ? 'ascending' : 'descending');
+      th.classList.add('sort-active');
+      if (ind) ind.textContent = tableSort.dir === 'asc' ? '▲' : '▼';
+    } else {
+      th.setAttribute('aria-sort', 'none');
+      th.classList.remove('sort-active');
+      if (ind) ind.textContent = '⇅';
+    }
+  });
+
+  table.querySelectorAll('[data-col-filter]').forEach((ctrl) => {
+    const key = ctrl.getAttribute('data-col-filter');
+    if ((forceSyncInputs || document.activeElement !== ctrl) && ctrl.value !== tableFilters[key]) {
+      ctrl.value = tableFilters[key];
+    }
+  });
+
+  const clearBtn = table.querySelector('#btn-clear-table-filters');
+  if (clearBtn) {
+    clearBtn.disabled = !hasActiveTableFilters() && !tableSort.key;
+  }
+}
+
 function renderResults(results) {
   const wrap = el('results-container');
-  el('results-count').textContent = String(results.length);
-
-  if (results.length === 0) {
-    wrap.innerHTML = `<div class="empty-state">No bookmarks match your filters. Try clearing filters, running "Index Icons", or dropping a different image.</div>`;
-    return;
-  }
 
   if (viewMode === 'gallery') {
+    el('results-count').textContent = String(results.length);
+    if (results.length === 0) {
+      wrap.innerHTML = `<div class="empty-state">No bookmarks match your filters. Try clearing filters, running "Index Icons", or dropping a different image.</div>`;
+      return;
+    }
+
     wrap.innerHTML = `<div class="gallery-grid">${results.map((item) => `
       <article class="g-card">
         ${renderCardMedia(item)}
@@ -411,58 +593,57 @@ function renderResults(results) {
       </article>
     `).join('')}</div>`;
   } else {
-    wrap.innerHTML = `
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Domain</th>
-              <th>Alias</th>
-              <th>Space</th>
-              <th>Kind</th>
-              <th>Topics</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${results.map((item) => `
-              <tr>
-                <td>
-                  <div class="g-domain-row">
-                    <img src="${escapeHtml(getFaviconUrl(item.url, 16))}" width="14" height="14" alt="" loading="lazy" />
-                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" data-open="${escapeHtml(item.id)}">${escapeHtml(item.title || item.domain)}</a>
-                    ${item.visualScore !== null ? `<span class="badge badge-success">${item.visualScore}%</span>` : ''}
-                  </div>
-                </td>
-                <td class="mono">${escapeHtml(item.domain)}</td>
-                <td class="mono">${item.alias ? `bm ${escapeHtml(item.alias)}` : '&mdash;'}</td>
-                <td>${escapeHtml(capitalize(item.space))}</td>
-                <td>${escapeHtml(capitalize(item.kind))}</td>
-                <td>${escapeHtml((item.topics || []).join(', '))}</td>
-                <td>${renderStatusBadge(item)}</td>
-                <td>
-                  <div class="g-actions">
-                    ${(item.visualFingerprint || item.faviconFingerprint)
-                      ? `<button type="button" class="btn btn-sm" data-similar="${escapeHtml(item.id)}">Similar</button>`
-                      : ''}
-                    <button type="button" class="btn btn-sm" data-upload-img="${escapeHtml(item.id)}" title="Add cover image">Img</button>
-                    <button type="button" class="btn btn-sm" data-edit="${escapeHtml(item.id)}">Edit</button>
-                    ${item.status === 'review_due'
-                      ? `<button type="button" class="btn btn-sm btn-primary" data-verify="${escapeHtml(item.id)}">Verify</button>`
-                      : ''}
-                    ${item.status === 'archived'
-                      ? `<button type="button" class="btn btn-sm" data-restore="${escapeHtml(item.id)}">Restore</button>`
-                      : `<button type="button" class="btn btn-sm" data-archive="${escapeHtml(item.id)}">Archive</button>`}
-                  </div>
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+    const tableRows = applyTableFilterAndSort(results, {
+      columnFilters: tableFilters,
+      sortKey: tableSort.key,
+      sortDir: tableSort.dir
+    });
+    el('results-count').textContent = tableRows.length === results.length
+      ? String(tableRows.length)
+      : `${tableRows.length} of ${results.length}`;
+
+    const table = ensureTableShell(wrap);
+    syncTableHeaderState(table);
+    const tbody = table.querySelector('tbody');
+
+    if (tableRows.length === 0) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="9">No bookmarks match the column filters. Click Clear to reset table filters.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = tableRows.map((item) => `
+      <tr>
+        <td>
+          <div class="g-domain-row">
+            <img src="${escapeHtml(getFaviconUrl(item.url, 16))}" width="14" height="14" alt="" loading="lazy" />
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" data-open="${escapeHtml(item.id)}">${escapeHtml(item.title || item.domain)}</a>
+            ${item.visualScore !== null ? `<span class="badge badge-success">${item.visualScore}%</span>` : ''}
+          </div>
+        </td>
+        <td class="mono">${escapeHtml(item.domain)}</td>
+        <td class="mono">${item.alias ? `bm ${escapeHtml(item.alias)}` : '&mdash;'}</td>
+        <td>${escapeHtml(capitalize(item.space))}</td>
+        <td>${escapeHtml(capitalize(item.kind))}</td>
+        <td>${escapeHtml((item.topics || []).join(', '))}</td>
+        <td>${renderStatusBadge(item)}</td>
+        <td class="muted">${formatRelativeDate(item.lastVisitedAt || item.dateLastUsed || item.dateAdded)}</td>
+        <td>
+          <div class="g-actions">
+            ${(item.visualFingerprint || item.faviconFingerprint)
+              ? `<button type="button" class="btn btn-sm" data-similar="${escapeHtml(item.id)}">Similar</button>`
+              : ''}
+            <button type="button" class="btn btn-sm" data-upload-img="${escapeHtml(item.id)}" title="Add cover image">Img</button>
+            <button type="button" class="btn btn-sm" data-edit="${escapeHtml(item.id)}">Edit</button>
+            ${item.status === 'review_due'
+              ? `<button type="button" class="btn btn-sm btn-primary" data-verify="${escapeHtml(item.id)}">Verify</button>`
+              : ''}
+            ${item.status === 'archived'
+              ? `<button type="button" class="btn btn-sm" data-restore="${escapeHtml(item.id)}">Restore</button>`
+              : `<button type="button" class="btn btn-sm" data-archive="${escapeHtml(item.id)}">Archive</button>`}
+          </div>
+        </td>
+      </tr>
+    `).join('');
   }
 
   wrap.querySelectorAll('[data-open]').forEach((a) => {

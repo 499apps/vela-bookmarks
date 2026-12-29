@@ -438,13 +438,14 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow-x: auto;
+  overflow: auto;
+  max-height: calc(100vh - 210px);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 780px;
+  min-width: 960px;
   font-size: 12px;
 }
 
@@ -460,6 +461,79 @@ th {
   background: var(--surface-alt);
   color: var(--text-muted);
   font-weight: 700;
+}
+
+.bm-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.sort-header-row th {
+  white-space: nowrap;
+  padding: 6px 8px;
+}
+
+.th-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.th-sort-btn:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+th.sort-active .th-sort-btn {
+  color: var(--primary);
+}
+
+.sort-ind {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+th.sort-active .sort-ind {
+  opacity: 1;
+}
+
+.col-filter-row th {
+  padding: 5px 6px;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+}
+
+.col-filter-input,
+.col-filter-select {
+  width: 100%;
+  min-width: 78px;
+  font-size: 12px;
+  padding: 4px 6px;
+  font-weight: 400;
+}
+
+.bm-table tbody tr:hover {
+  background: color-mix(in srgb, var(--surface-alt) 65%, transparent);
+}
+
+.bm-table tbody tr.empty-row td {
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--text-muted);
+}
+
+#btn-clear-table-filters:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* Health Panel */

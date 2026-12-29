@@ -73,6 +73,16 @@ export const STARTER_RULES = [
     ttlDays: 14
   },
   {
+    id: 'rule-vsts',
+    matchType: 'host',
+    pattern: 'visualstudio.com',
+    space: 'work',
+    kind: 'ticket',
+    topics: ['Agile & Tickets'],
+    tags: ['azure-devops'],
+    ttlDays: 14
+  },
+  {
     id: 'rule-jira',
     matchType: 'host',
     pattern: 'atlassian.net',

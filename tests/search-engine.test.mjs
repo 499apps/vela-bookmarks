@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSearchQuery, searchBookmarks } from '../extension/shared/search-engine.js';
+import {
+  applyTableFilterAndSort,
+  parseSearchQuery,
+  searchBookmarks
+} from '../extension/shared/search-engine.js';
 import { computeVisualFingerprint } from '../extension/shared/visual-search.js';
 
 function solidFp(r, g, b) {
@@ -124,4 +128,48 @@ test('searchBookmarks computes accurate facet counts', () => {
   assert.equal(facets.withImageCount, 2);
   const workFacet = facets.spaces.find((s) => s.value === 'work');
   assert.equal(workFacet?.count, 2);
+});
+
+test('applyTableFilterAndSort filters by individual and combined columns', () => {
+  const byTitle = applyTableFilterAndSort(sampleItems, { columnFilters: { title: 'cricut' } });
+  assert.deepEqual(byTitle.map((x) => x.id), ['3']);
+
+  const byDomainAndSpace = applyTableFilterAndSort(sampleItems, {
+    columnFilters: { domain: 'datadog', space: 'work' }
+  });
+  assert.deepEqual(byDomainAndSpace.map((x) => x.id), ['2']);
+
+  const byTopic = applyTableFilterAndSort(sampleItems, { columnFilters: { topics: 'observability' } });
+  assert.deepEqual(byTopic.map((x) => x.id), ['2']);
+
+  const byStatus = applyTableFilterAndSort(sampleItems, { columnFilters: { status: 'review_due' } });
+  assert.deepEqual(byStatus.map((x) => x.id), ['2']);
+
+  const byKind = applyTableFilterAndSort(sampleItems, { columnFilters: { kind: 'reference' } });
+  assert.deepEqual(byKind.map((x) => x.id), ['3']);
+});
+
+test('applyTableFilterAndSort sorts asc/desc across text, alias (empty last), and updated timestamp', () => {
+  const withEmptyAlias = [
+    ...sampleItems,
+    { ...sampleItems[0], id: '4', title: 'Alpha Empty Alias', alias: '', lastVisitedAt: 100, dateAdded: 100 }
+  ];
+
+  const titleAsc = applyTableFilterAndSort(withEmptyAlias, { sortKey: 'title', sortDir: 'asc' });
+  assert.equal(titleAsc[0].id, '4');
+  assert.equal(titleAsc[titleAsc.length - 1].id, '1');
+
+  const titleDesc = applyTableFilterAndSort(withEmptyAlias, { sortKey: 'title', sortDir: 'desc' });
+  assert.equal(titleDesc[0].id, '1');
+  assert.equal(titleDesc[titleDesc.length - 1].id, '4');
+
+  const aliasAsc = applyTableFilterAndSort(withEmptyAlias, { sortKey: 'alias', sortDir: 'asc' });
+  assert.equal(aliasAsc[aliasAsc.length - 1].id, '4', 'empty alias must stay last when sorting ascending');
+
+  const aliasDesc = applyTableFilterAndSort(withEmptyAlias, { sortKey: 'alias', sortDir: 'desc' });
+  assert.equal(aliasDesc[aliasDesc.length - 1].id, '4', 'empty alias must stay last when sorting descending');
+
+  const updatedDesc = applyTableFilterAndSort(withEmptyAlias, { sortKey: 'updated', sortDir: 'desc' });
+  assert.equal(updatedDesc[0].id, '1');
+  assert.equal(updatedDesc[updatedDesc.length - 1].id, '4');
 });

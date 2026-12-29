@@ -130,6 +130,37 @@ test('Manager UI/UX E2E: Gallery/Table switching, Health exit, filters, visual s
     assert.ok(await cdp.evalJs('document.querySelectorAll(".table-wrap [data-edit]").length === 6'));
     assert.ok(await cdp.evalJs('document.querySelectorAll(".table-wrap [data-archive]").length === 6'));
 
+    // 1b. Table sorting cycles none -> ascending -> descending -> none
+    await cdp.click('.th-sort-btn[data-sort-key="title"]');
+    assert.equal(await cdp.evalJs('document.querySelector(\'th[data-sort-col="title"]\').getAttribute("aria-sort")'), 'ascending');
+    assert.equal(await cdp.evalJs('document.querySelector(".bm-table tbody tr td a").textContent.trim()'), 'AT');
+
+    await cdp.click('.th-sort-btn[data-sort-key="title"]');
+    assert.equal(await cdp.evalJs('document.querySelector(\'th[data-sort-col="title"]\').getAttribute("aria-sort")'), 'descending');
+    assert.equal(await cdp.evalJs('document.querySelector(".bm-table tbody tr td a").textContent.trim()'), 'P1 P2 - 2026 Defects dashboard');
+
+    await cdp.click('.th-sort-btn[data-sort-key="title"]');
+    assert.equal(await cdp.evalJs('document.querySelector(\'th[data-sort-col="title"]\').getAttribute("aria-sort")'), 'none');
+
+    // 1c. Table column filtering preserves focus while typing and combines with dropdowns
+    await cdp.evalJs('document.querySelector(\'[data-col-filter="domain"]\').focus()');
+    await cdp.setValue('[data-col-filter="domain"]', 'datadog');
+    await cdp.waitFor(() => cdp.evalJs('document.querySelectorAll(".bm-table tbody tr:not(.empty-row)").length === 2'));
+    assert.equal(await cdp.evalJs('document.activeElement?.getAttribute("data-col-filter")'), 'domain', 'Filter input must keep focus while typing');
+    assert.equal(await cdp.evalJs('document.querySelector("#results-count").textContent'), '2 of 6');
+
+    await cdp.setValue('[data-col-filter="space"]', 'work');
+    await cdp.waitFor(() => cdp.evalJs('document.querySelectorAll(".bm-table tbody tr:not(.empty-row)").length === 1'));
+
+    // Empty state row appears inside table when no rows match column filter
+    await cdp.setValue('[data-col-filter="title"]', 'zzznomatch');
+    await cdp.waitFor(() => cdp.evalJs('document.querySelectorAll(".bm-table tbody tr.empty-row").length === 1'));
+
+    await cdp.click('#btn-clear-table-filters');
+    await cdp.waitFor(() => cdp.evalJs('document.querySelectorAll(".bm-table tbody tr:not(.empty-row)").length === 6'));
+    assert.equal(await cdp.evalJs('document.querySelector(\'[data-col-filter="domain"]\').value'), '');
+    assert.equal(await cdp.evalJs('document.querySelector(\'[data-col-filter="space"]\').value'), 'all');
+
     // 2. Open Health panel, then click Gallery/Table -> MUST close Health panel and show results!
     await cdp.click('#btn-health');
     await cdp.waitFor(() => cdp.evalJs('!document.querySelector("#health-panel").classList.contains("hidden")'));

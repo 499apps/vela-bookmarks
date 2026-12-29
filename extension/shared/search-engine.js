@@ -277,3 +277,78 @@ export function searchBookmarks(items, options = {}) {
     }
   };
 }
+
+function getUpdatedTimestamp(item) {
+  return Math.max(
+    Number(item.lastVisitedAt || 0),
+    Number(item.dateLastUsed || 0),
+    Number(item.dateAdded || 0)
+  );
+}
+
+export function applyTableFilterAndSort(items, options = {}) {
+  const { columnFilters = {}, sortKey = '', sortDir = 'asc' } = options;
+
+  const titleQ = String(columnFilters.title || '').trim().toLowerCase();
+  const domainQ = String(columnFilters.domain || '').trim().toLowerCase();
+  const aliasQ = String(columnFilters.alias || '').trim().toLowerCase();
+  const spaceQ = String(columnFilters.space || 'all').trim().toLowerCase();
+  const kindQ = String(columnFilters.kind || 'all').trim().toLowerCase();
+  const topicsQ = String(columnFilters.topics || '').trim().toLowerCase();
+  const statusQ = String(columnFilters.status || 'all').trim().toLowerCase();
+
+  const filtered = (items || []).filter((item) => {
+    if (titleQ) {
+      const hay = `${item.title || ''} ${item.url || ''}`.toLowerCase();
+      if (!hay.includes(titleQ)) return false;
+    }
+    if (domainQ && !String(item.domain || '').toLowerCase().includes(domainQ)) return false;
+    if (aliasQ && !String(item.alias || '').toLowerCase().includes(aliasQ)) return false;
+    if (spaceQ && spaceQ !== 'all' && String(item.space || 'inbox').toLowerCase() !== spaceQ) return false;
+    if (kindQ && kindQ !== 'all' && String(item.kind || 'unclassified').toLowerCase() !== kindQ) return false;
+    if (topicsQ) {
+      const hay = `${(item.topics || []).join(' ')} ${(item.tags || []).join(' ')}`.toLowerCase();
+      if (!hay.includes(topicsQ)) return false;
+    }
+    if (statusQ && statusQ !== 'all' && String(item.status || 'inbox').toLowerCase() !== statusQ) return false;
+    return true;
+  });
+
+  if (!sortKey) return filtered;
+
+  const factor = sortDir === 'desc' ? -1 : 1;
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+  const sorted = [...filtered];
+  sorted.sort((a, b) => {
+    if (sortKey === 'updated') {
+      const av = getUpdatedTimestamp(a);
+      const bv = getUpdatedTimestamp(b);
+      if (av !== bv) return (av - bv) * factor;
+      return collator.compare(String(a.title || ''), String(b.title || ''));
+    }
+
+    let av = '';
+    let bv = '';
+    if (sortKey === 'topics') {
+      av = [...(a.topics || [])].sort().join(', ');
+      bv = [...(b.topics || [])].sort().join(', ');
+    } else if (sortKey === 'title') {
+      av = String(a.title || a.domain || '');
+      bv = String(b.title || b.domain || '');
+    } else {
+      av = String(a[sortKey] || '');
+      bv = String(b[sortKey] || '');
+    }
+
+    // Keep empty values at the bottom regardless of ascending/descending order.
+    if (!av && bv) return 1;
+    if (av && !bv) return -1;
+
+    const cmp = collator.compare(av, bv);
+    if (cmp !== 0) return cmp * factor;
+    return collator.compare(String(a.title || ''), String(b.title || ''));
+  });
+
+  return sorted;
+}
