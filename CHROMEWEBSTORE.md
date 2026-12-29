@@ -115,7 +115,7 @@ https://499apps.com/vela-bookmarks/
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.1.0 | 2026-12-29 | Initial open-source MV3 release: Spaces, Omnibox aliases, topic/domain/color search, visual image search, Side Panel triage, Hubs, TTL reminders, duplicate merger, optional dead-link audit, JSON/HTML/Markdown export. | Draft |
+| 0.1.0 | 2026-12-29 | Initial open-source MV3 release: Spaces, Omnibox aliases, topic/domain/color search, visual image search, Side Panel triage, Hubs, TTL reminders, duplicate merger, optional dead-link audit, JSON/HTML/Markdown export. | In Review |
 
 ## Review Notes
 
